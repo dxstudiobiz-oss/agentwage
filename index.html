@@ -1835,7 +1835,7 @@ async function runWorkerBot(agent, raw, useMock){
   /* ---- leg 2: on-chain settlement for the external worker ----
      Only reached once the endpoint really answered (mock runs never touch the
      chain). register_agent(worker PDA) → post_job(fee) → settle_job(proof). */
-  let chain = null, settled = false, settleSig = null;
+  let chain = null, settled = false, settleSig = null, chainErr = null;
   const live = !mock && canRunOnchain(agent);
 
   if (live){
@@ -1851,13 +1851,14 @@ async function runWorkerBot(agent, raw, useMock){
       const pl = $('#pLive');
       if (pl) pl.innerHTML = `<a class="txlink" href="${solscanTx(sr.sig)}" target="_blank" rel="noopener">${sr.sig.slice(0,10)}…${sr.sig.slice(-6)} ↗</a>`;
     } catch(e){
-      pushLine('! on-chain leg failed: ' + esc(e.message || String(e)), 'l-bad');
+      chainErr = e.message || String(e);
+      pushLine('! on-chain leg failed: ' + esc(chainErr), 'l-bad');
       if (chain) pushLine('  → escrow for job ' + chain.jobIdBn + ' stays in the vault PDA; run settle_job again to release it', 'l-warn');
       else pushLine('  → no on-chain escrow was opened; the worker output above is kept', 'l-warn');
     }
   }
 
-  if (!settled){
+  if (!settled && !chainErr){
     await sleep(140);
     pushLine('&gt; settle_job() → burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-key');
     await sleep(110);
@@ -1868,6 +1869,7 @@ async function runWorkerBot(agent, raw, useMock){
   }
 
   if (live && !settled){
+    pushLine('&gt; no ledger entry written · settle the escrowed job or retry the run', 'l-warn');
     $('#outStatus').textContent = 'FAILED';
   } else {
     state.jobs.push({
