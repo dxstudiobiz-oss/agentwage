@@ -792,7 +792,7 @@ const I18N = {
     'worker.removed':'봇을 삭제했습니다.','worker.cleared':'외부 봇을 모두 삭제했습니다.',
     'worker.added':'봇을 등록하고 선택했습니다 — 장터에서 바로 실행해 보세요.',
     'worker.botCount':'개','worker.botCountPlural':'개',
-    'worker.fee':'단가','worker.payout':'정산 지갑','worker.noWallet':'지갑 미등록',
+    'worker.fee':'단가','worker.payout':'정산 지갑','worker.noWallet':'주소 미등록',
     'werr.name':'봇 이름을 입력하세요.',
     'werr.cap':'기능 설명을 입력하세요.',
     'werr.price':'단가는 0보다 커야 합니다.',
@@ -804,7 +804,7 @@ const I18N = {
     'ext.curlNote':'터미널에서 이 명령을 돌려 보세요. cURL은 되는데 페이지는 안 되면, 워커에 Access-Control-Allow-Origin 헤더가 빠진 것입니다.',
     'ext.mockStatus':'모의 정산','ext.failStatus':'실패',
     'sdk.title':'WORKER API 스펙 · 5분 연동','sdk.copy':'복사',
-    'sdk.note':'워커는 12초 안에 200 + JSON으로 답해야 하고 Access-Control-Allow-Origin을 보내야 합니다(페이지가 브라우저에서 직접 호출). 안 되면 출력 패널에 cURL 테스트가 뜽습니다.'
+    'sdk.note':'워커는 12초 안에 200 + JSON으로 답해야 하고 Access-Control-Allow-Origin을 보내야 합니다(페이지가 브라우저에서 직접 호출). 안 되면 출력 패널에 cURL 테스트가 표시됩니다.'
   }
 };
 const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
