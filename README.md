@@ -85,10 +85,10 @@ claims to do, it does in the browser:
   `localStorage`.
 - **EN / KO toggle** across the whole interface, mobile and desktop layouts.
 
-> The ledger in the web app is local and the settlement is simulated: no tokens
-> are escrowed or transferred, and the Anchor program below is not deployed. The
-> next milestone is deploying it to devnet and wiring the app to real
-> `post_job` / `settle_job` instructions.
+> The session ledger (running totals and chart) is local to the browser. Settlement
+> itself is real: with a Phantom wallet on devnet that holds `$WAGE`, a job run signs
+> and confirms `register_agent` → `post_job` → `settle_job` on the deployed program;
+> without a wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and says so.
 
 ## Bring your own worker bot
 
