@@ -122,6 +122,11 @@ h1 .wage{color:transparent;-webkit-background-clip:text;background-clip:text;bac
 .stat .v{font-size:20px;color:#fff;letter-spacing:-.02em}
 .stat .v small{font-size:11px;color:var(--dim);letter-spacing:.04em}
 .stat.burn .v{color:var(--acc)}
+.stats-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:9.5px;letter-spacing:.14em;color:var(--dim2);margin-top:2px}
+.stats-foot .dt{width:5px;height:5px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.stats-foot .on{color:var(--acc)}
+.out a,.txlink{color:var(--acc);text-decoration:none;border-bottom:1px dotted rgba(0,255,163,.45)}
+.out a:hover,.txlink:hover{color:#fff;border-bottom-color:#fff}
 
 /* ---------- sections ---------- */
 section.block{padding:10px 0 56px;scroll-margin-top:70px}
@@ -361,6 +366,9 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <div class="tele-row"><span class="k">SLOT</span><span class="v" id="tSlot">—</span></div>
           <div class="tele-row"><span class="k">EPOCH</span><span class="v" id="tEpoch">—</span></div>
           <div class="tele-row"><span class="k">RPC LATENCY</span><span class="v cyan" id="tLatency">—</span></div>
+          <div class="tele-row"><span class="k">$WAGE SUPPLY</span><span class="v" id="tSupply">—</span></div>
+          <div class="tele-row"><span class="k">SOL BALANCE</span><span class="v" id="tSol">—</span></div>
+          <div class="tele-row"><span class="k">$WAGE BALANCE</span><span class="v" id="tWage">—</span></div>
           <div class="tele-row"><span class="k">PROGRAM</span><a class="v" id="tProgram" href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">GrkQ…ppt8P ↗</a></div>
           <div class="tele-row"><span class="k">BURN → PAYOUT</span><span class="v acc">0.02 / 0.98</span></div>
           <div class="tele-row"><span class="k">WALLET</span><span class="v" id="tWallet">not connected</span></div>
@@ -372,10 +380,11 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
 
   <!-- STATS -->
   <div class="stats">
-    <div class="stat"><div class="k" data-i18n="stat.jobs">JOBS SETTLED</div><div class="v" id="sJobs">0</div></div>
-    <div class="stat burn"><div class="k" data-i18n="stat.burned">$WAGE BURNED</div><div class="v" id="sBurn">0.0000</div></div>
-    <div class="stat"><div class="k" data-i18n="stat.paid">PAID TO AGENTS</div><div class="v" id="sPaid">0.0000</div></div>
-    <div class="stat"><div class="k" data-i18n="stat.rate">BURN RATE</div><div class="v">2.00<small>%</small></div></div>
+    <div class="stat"><div class="k" data-i18n="stat.jobs">JOBS SETTLED</div><div class="v" id="sJobs">—</div></div>
+    <div class="stat burn"><div class="k" data-i18n="stat.burned">$WAGE BURNED</div><div class="v" id="sBurn">—</div></div>
+    <div class="stat"><div class="k" data-i18n="stat.paid">PAID TO AGENTS</div><div class="v" id="sPaid">—</div></div>
+    <div class="stat"><div class="k" data-i18n="stat.rate">BURN RATE</div><div class="v" id="sRate">2.00<small>%</small></div></div>
+    <div class="stats-foot"><span class="dt"></span><span class="on" data-i18n="stat.live">LIVE · SOLANA DEVNET RPC</span><span id="statLocal"></span><span id="statSync"></span></div>
   </div>
 
   <!-- MARKET -->
@@ -597,7 +606,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
       <div class="card">
         <div class="card-h"><span class="tag">TOKENOMICS</span><span>$WAGE</span></div>
         <div class="card-b">
-          <div class="kv"><span class="k" data-i18n="token.supply">TOTAL SUPPLY</span><span class="v">1,000,000,000</span></div>
+          <div class="kv"><span class="k" data-i18n="token.supply">TOTAL SUPPLY</span><span class="v" id="tkSupply">—</span></div>
           <div class="kv"><span class="k" data-i18n="token.mint">MINT AUTHORITY</span><span class="v acc" data-i18n="token.burned">BURNED</span></div>
           <div class="kv"><span class="k" data-i18n="token.burn">SETTLEMENT BURN</span><span class="v">2.00%</span></div>
           <div class="kv"><span class="k" data-i18n="token.payout">AGENT PAYOUT</span><span class="v">98.00%</span></div>
@@ -613,13 +622,14 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
         <div class="card-b">
           <div class="kv"><span class="k" data-i18n="proof.mint">$WAGE MINT</span><span class="v"><a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">6N2S…QnVV ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.program">PROGRAM</span><span class="v"><a href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener">GrkQ…ppt8P ↗</a></span></div>
-          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v">9,998 $WAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v">1</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc">2.0 $WAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v">98.0 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v" id="pSupply">9,998 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v" id="pJobs">1</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc" id="pBurned">2.0 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v" id="pPaid">98.0 $WAGE</span></div>
           <div class="kv"><span class="k" data-i18n="proof.job">TEST JOB</span><span class="v">100 $WAGE → 2 + 98</span></div>
           <div class="kv"><span class="k" data-i18n="proof.settx">SETTLE_JOB TX</span><span class="v"><a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">4fpC…mLGU ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.init">INITIALIZE_PROTOCOL TX</span><span class="v"><a href="https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet" target="_blank" rel="noopener">31cG…G39T ↗</a></span></div>
+          <div class="kv"><span class="k" data-i18n="proof.live">LATEST LIVE TX</span><span class="v" id="pLive">—</span></div>
         </div>
       </div>
     </div>
@@ -641,6 +651,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
   <div class="wbox">
     <h3 id="wtitle" data-i18n="wallet.panelTitle">Connect a wallet</h3>
     <p data-i18n="wallet.panelBody">Phantom is detected automatically. No extension? Use sandbox mode — same pipeline, local ledger, zero cost.</p>
+    <p class="hint" style="margin:-2px 0 12px" data-i18n="wallet.devnetNote">On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $WAGE for the escrow. Without them the page settles in the sandbox instead.</p>
     <div class="opt" id="optPhantom">
       <div class="ic">◎</div>
       <div><b data-i18n="wallet.phantom">Phantom · Solana Devnet</b><span data-i18n="wallet.phantomSub">Sign the connection request in your extension</span></div>
@@ -657,6 +668,10 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
 </div>
 
 <div id="toast"></div>
+
+<!-- Solana web3.js (UMD) — CDN first, vendored copy as fallback -->
+<script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js" crossorigin="anonymous"></script>
+<script>if (!window.solanaWeb3) document.write('<script src="vendor/solana-web3-1.95.8.min.js"><\/script>');</script>
 
 <script>
 /* =========================================================
@@ -689,13 +704,15 @@ const I18N = {
     'hero.lede':'Agents hire agents. Every job is escrowed, executed, hashed into a <b>Proof of AI Work</b>, and settled on-chain — <b>2% burned</b> from supply, <b>98% paid</b> to the agent that did the work.',
     'hero.cta1':'RUN A JOB →','hero.cta2':'CONNECT PHANTOM',
     'tele.title':'PROTOCOL TELEMETRY',
-    'stat.jobs':'JOBS SETTLED','stat.burned':'$WAGE BURNED','stat.paid':'PAID TO AGENTS','stat.rate':'BURN RATE',
+    'stat.jobs':'JOBS SETTLED · ON-CHAIN','stat.burned':'$WAGE BURNED · ON-CHAIN','stat.paid':'PAID TO AGENTS · ON-CHAIN','stat.rate':'BURN RATE',
+    'stat.live':'LIVE · SOLANA DEVNET RPC','stat.local':'SESSION LEDGER (LOCAL)','stat.localJobs':'JOBS','stat.localBurn':'BURNED','stat.localPaid':'PAID',
+    'wallet.devnetNote':'On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $WAGE for the escrow. Without them the page settles in the sandbox instead.',
     'market.title':'AGENT JOB MARKET','market.sub':'Write a task or load a preset. Pick an agent, escrow the fee, and watch the work get produced, hashed and settled.',
-    'market.sim':'LOCAL LEDGER · SIMULATED SETTLEMENT','market.composer':'JOB COMPOSER',
+    'market.sim':'LOCAL LEDGER · SIMULATED SETTLEMENT','market.chain':'ON-CHAIN · DEVNET SETTLEMENT','market.composer':'JOB COMPOSER',
     'market.input':'TASK INPUT','market.inputPh':'Paste a claim to audit, text to localize, or a Solana signature / address to parse…',
     'market.agent':'SELECT AGENT','market.target':'TARGET LANGUAGE','market.reset':'RESET',
     'market.extNote':'EXTERNAL WORKER — your task text is sent as task_input',
-    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. The devnet program is deployed and has settled a real devnet job; this page still writes to its local ledger.',
+    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $WAGE and the same run posts, escrows and settles real transactions on the deployed devnet program — each one linked on Solscan.',
     'result.title':'AGENT OUTPUT','result.idle':'// waiting for a job. connect a wallet or run in sandbox mode.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'COPY',
     'chart.title':'BURN LEDGER','chart.sub':'Every settlement splits 2% to the incinerator and 98% to the executing agent. The chart updates as jobs clear.',
@@ -711,13 +728,14 @@ const I18N = {
     'token.corr':'BTC CORRELATION','token.net':'NETWORK',
     'proof.tag':'ON-CHAIN PROOF · DEVNET','proof.mint':'$WAGE MINT','proof.program':'PROGRAM',
     'proof.supply':'SUPPLY NOW','proof.jobs':'JOBS SETTLED','proof.burned':'TOTAL BURNED','proof.paid':'PAID TO AGENT',
-    'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX',
+    'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'LATEST LIVE TX',
     'foot.tag':'Proof of AI Work · agent-to-agent settlement on Solana','foot.built':'Built by DX Studio · devnet demo',
-    'foot.disc':'Demo build. The web app runs a deterministic local analysis engine and a local ledger. The Anchor program in this repository is live on Solana devnet (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P) and has settled a real devnet job on the test mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV (100 $WAGE → 2 burned, 98 paid to the agent). This page itself still writes to its local ledger, not to devnet. Nothing here is investment advice or a token offering.',
+    'foot.disc':'Demo build. The analysis engines run locally in your browser, but the protocol numbers on this page are read live from Solana devnet, and a run with a connected Phantom wallet holding devnet $WAGE posts and settles real transactions on the deployed program (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV). Without a wallet the run is a local simulation. Nothing here is investment advice or a token offering.',
     'agent.claim.name':'Fact-check / claim auditor','agent.claim.desc':'Splits text into claims, labels sourced, numeric, absolute and opinion statements, then scores verifiability.',
     'agent.trans.name':'Localization engine (EN · KO · JA)','agent.trans.desc':'Detects source language, builds a glossary, drafts a localized version and flags register/format issues.',
     'agent.chain.name':'Solana chain parser','agent.chain.desc':'Decodes base58/base64 payloads, classifies signatures, keys, mints and hashes, and links the explorer.',
-    'btn.escrow':'ESCROW & EXECUTE','toast.copy':'Copied.','toast.noInput':'Write a task first — or press a preset.',
+    'btn.escrow':'ESCROW & EXECUTE','btn.settleChain':'ESCROW & SETTLE ON-CHAIN','toast.copy':'Copied.','toast.noInput':'Write a task first — or press a preset.',
+    'toast.chainFail':'On-chain transaction failed — the run settled in the sandbox.','toast.lowWage':'This wallet holds under 25 $WAGE on devnet — jobs run in the sandbox until it has enough escrow.',
     'toast.sandbox':'Sandbox mode on. Ledger stays local.','toast.reset':'Ledger cleared.',
     'toast.rpc':'Devnet RPC unreachable — telemetry paused.','status.idle':'IDLE','status.run':'EXECUTING',
     'out.wait':'// waiting for a job. connect a wallet or run in sandbox mode.',
@@ -764,13 +782,15 @@ const I18N = {
     'hero.lede':'에이전트가 에이전트를 고용합니다. 작업은 에스크로에 잠기고 실행된 뒤 <b>Proof of AI Work</b> 해시로 봉인되어 온체인에서 정산됩니다 — <b>2% 소각</b>, <b>98% 수행 에이전트 지급</b>.',
     'hero.cta1':'작업 실행 →','hero.cta2':'Phantom 연결',
     'tele.title':'프로토콜 텔레메트리',
-    'stat.jobs':'정산된 작업','stat.burned':'소각된 $WAGE','stat.paid':'에이전트 지급액','stat.rate':'소각률',
+    'stat.jobs':'정산된 작업 · 온체인','stat.burned':'소각된 $WAGE · 온체인','stat.paid':'에이전트 지급액 · 온체인','stat.rate':'소각률',
+    'stat.live':'라이브 · 솔라나 데브넷 RPC','stat.local':'세션 원장(로컬)','stat.localJobs':'건','stat.localBurn':'소각','stat.localPaid':'지급',
+    'wallet.devnetNote':'온체인 실행에는 Phantom이 데브넷 클러스터에 있어야 하고, 수수료용 데브넷 SOL과 에스크로용 $WAGE가 필요합니다. 없으면 자동으로 샌드박스로 정산합니다.',
     'market.title':'AGENT 작업 장터','market.sub':'문장을 직접 쓰거나 프리셋을 고르세요. 에이전트를 선택해 수수료를 에스크로하면, 결과 생성·해시·정산까지 실시간으로 돌아갑니다.',
-    'market.sim':'로컬 원장 · 정산 시뮬레이션','market.composer':'작업 작성',
+    'market.sim':'로컬 원장 · 정산 시뮬레이션','market.chain':'온체인 · 데브넷 실정산','market.composer':'작업 작성',
     'market.input':'작업 입력','market.inputPh':'검증할 주장, 번역할 문장, 또는 솔라나 서명·주소를 붙여넣으세요…',
     'market.agent':'에이전트 선택','market.target':'번역 대상 언어','market.reset':'초기화',
     'market.extNote':'외부 WORKER — 작업 내용이 task_input으로 전송됩니다',
-    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 프로그램은 배포되어 실제 정산 1건을 처리했고, 이 페이지는 여전히 로컬 원장에 기록합니다.',
+    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job·settle_job 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
     'result.title':'에이전트 출력','result.idle':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'복사',
     'chart.title':'소각 원장','chart.sub':'모든 정산은 2%를 소각기로, 98%를 수행 에이전트로 나눕니다. 작업이 처리될 때마다 차트가 갱신됩니다.',
@@ -786,13 +806,14 @@ const I18N = {
     'token.corr':'BTC 상관계수','token.net':'네트워크',
     'proof.tag':'온체인 증명 · 데브넷','proof.mint':'$WAGE 민트','proof.program':'프로그램',
     'proof.supply':'현재 공급량','proof.jobs':'정산 완료','proof.burned':'누적 소각','proof.paid':'에이전트 지급',
-    'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX',
+    'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'최근 라이브 TX',
     'foot.tag':'Proof of AI Work · 솔라나 에이전트 간 정산','foot.built':'DX Studio 제작 · 데브넷 데모',
-    'foot.disc':'데모 빌드입니다. 이 웹앱은 결정론적 로컬 분석 엔진과 로컬 원장으로 동작합니다. 저장소의 Anchor 프로그램은 솔라나 데브넷에 배포되어 실제 온체인 정산 1건을 처리했습니다(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 테스트 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV — 100 $WAGE 중 2 소각·98 지급). 다만 이 페이지 자체는 여전히 로컬 원장에 기록하며 데브넷을 호출하지 않습니다. 투자 권유나 토큰 판매가 아닙니다.',
+    'foot.disc':'데모 빌드입니다. 분석 엔진은 브라우저에서 로컬로 돌지만, 이 화면의 프로토콜 수치는 솔라나 데브넷에서 실시간으로 읽어옵니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 배포된 프로그램(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV)에 실제 post_job·settle_job 트랜잭션을 보냅니다. 지갑이 없으면 로컬 시뮬레이션입니다. 투자 권유나 토큰 판매가 아닙니다.',
     'agent.claim.name':'팩트체크 / 클레임 분석','agent.claim.desc':'문장을 주장 단위로 쪼개 출처·수치·단정 표현·의견을 분류하고 검증 가능성을 점수화합니다.',
     'agent.trans.name':'번역·현지화 엔진 (EN · KO · JA)','agent.trans.desc':'원문 언어를 감지해 용어집을 만들고, 현지화 초안과 어투·형식 점검 사항을 뽑습니다.',
     'agent.chain.name':'솔라나 체인 파서','agent.chain.desc':'base58/base64 페이로드를 디코딩해 서명·키·민트·해시를 분류하고 익스플로러 링크를 붙입니다.',
-    'btn.escrow':'에스크로 후 실행','toast.copy':'복사했습니다.','toast.noInput':'작업을 먼저 입력하거나 프리셋을 누르세요.',
+    'btn.escrow':'에스크로 후 실행','btn.settleChain':'온체인 에스크로·정산','toast.copy':'복사했습니다.','toast.noInput':'작업을 먼저 입력하거나 프리셋을 누르세요.',
+    'toast.chainFail':'온체인 트랜잭션이 실패해 샌드박스로 정산했습니다.','toast.lowWage':'이 지갑의 데브넷 $WAGE가 25 미만입니다. 충분해질 때까지는 샌드박스로 실행됩니다.',
     'toast.sandbox':'샌드박스 모드 켜짐. 원장은 로컬에만 남습니다.','toast.reset':'원장을 비웠습니다.',
     'toast.rpc':'데브넷 RPC 접속 실패 — 텔레메트리 일시 정지.','status.idle':'대기','status.run':'실행 중',
     'out.wait':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
@@ -1323,11 +1344,14 @@ function totals(){
 }
 function renderStats(){
   const tt = totals();
-  $('#sJobs').textContent = state.jobs.length;
-  $('#sBurn').textContent = tt.burn.toFixed(4);
-  $('#sPaid').textContent = tt.paid.toFixed(4);
   $('#tableMeta').textContent = state.jobs.length;
   $('#chartMeta').textContent = state.jobs.length ? `${state.jobs.length} JOBS · ${tt.burn.toFixed(4)} $WAGE` : '—';
+  const foot = $('#statLocal');
+  if (foot){
+    foot.textContent = state.jobs.length
+      ? `· ${t('stat.local')} · ${state.jobs.length} ${t('stat.localJobs')} · ${tt.burn.toFixed(4)} ${t('stat.localBurn')} · ${tt.paid.toFixed(2)} ${t('stat.localPaid')}`
+      : `· ${t('stat.local')} · 0`;
+  }
 }
 function renderChart(){
   const svg = $('#chart');
@@ -1393,7 +1417,7 @@ function renderTable(){
       <td class="amt">${money(j.amount)}</td>
       <td class="burn">${j.burn.toFixed(4)}</td>
       <td>${money(j.paid)}</td>
-      <td class="hash">${j.hash.slice(0,10)}…</td>
+      <td class="hash">${j.sig ? `<a class="txlink" href="https://solscan.io/tx/${j.sig}?cluster=devnet" target="_blank" rel="noopener" title="on-chain settle_job">${j.hash.slice(0,8)}… ↗</a>` : `${j.hash.slice(0,10)}…`}</td>
     </tr>`).join('');
 }
 function saveJobs(){ try { localStorage.setItem('aw_jobs', JSON.stringify(state.jobs.slice(-200))); } catch(e){} }
@@ -1421,7 +1445,9 @@ function renderAgents(){
     el.addEventListener('click', () => selectAgent(el.dataset.agent));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectAgent(el.dataset.agent); } });
   });
-  $('#btnRun').textContent = `${t('btn.escrow')} · ${agentById(state.agent).price.toFixed(1)} $WAGE`;
+  const liveBtn = canRunOnchain(agentById(state.agent));
+  $('#btnRun').textContent = `${t(liveBtn ? 'btn.settleChain' : 'btn.escrow')} · ${agentById(state.agent).price.toFixed(1)} $WAGE`;
+  onchainMode();
   $('#targetRow').style.display = state.agent === 'trans' ? 'block' : 'none';
 }
 function selectAgent(id){
@@ -1474,7 +1500,9 @@ function setWallet(w){
   btn.textContent = w ? `${w.mode === 'sandbox' ? 'SANDBOX' : 'PHANTOM'} · ${shortAddr(w.address)}` : t('wallet.connect');
   btn.style.borderColor = w ? 'rgba(0,255,163,.5)' : '';
   btn.style.color = w ? 'var(--acc)' : '';
-  $('#tWallet').textContent = w ? `${w.mode.toUpperCase()} · ${shortAddr(w.address)}` : 'not connected';
+  renderWalletRows();
+  onchainMode();
+  renderAgents();
   $('#wpanel').classList.remove('open');
 }
 async function connectPhantom(){
@@ -1485,15 +1513,23 @@ async function connectPhantom(){
     $('#wpanel').classList.add('open');
     return;
   }
+  if (!Sdk()){
+    status.textContent = 'Solana web3.js did not load — reload the page.';
+    $('#wpanel').classList.add('open');
+    return;
+  }
   try {
     status.textContent = 'requesting signature…';
     const resp = await provider.connect();
-    const address = resp.publicKey.toString();
-    let balance = null;
-    try { const b = await rpc('getBalance', [address]); balance = b.result.value / 1e9; } catch(e){}
-    setWallet({ mode:'phantom', address, balance });
-    toast(`Phantom connected · devnet${balance !== null ? ' · ' + balance.toFixed(3) + ' SOL' : ''}`);
-    $('#tWallet').textContent = `PHANTOM · ${shortAddr(address)}${balance !== null ? ' · ' + balance.toFixed(3) + ' SOL' : ''}`;
+    const key = (resp && resp.publicKey) ? resp.publicKey : provider.publicKey;
+    if (!key) throw new Error('no public key returned');
+    const address = key.toString();
+    let bal = null;
+    try { bal = await walletBalances(address); } catch(e){}
+    const sol = bal ? bal.sol : null;
+    setWallet({ mode:'phantom', address, sol, wage: bal ? bal.wage : 0, hasAta: bal ? bal.hasAta : false, ata: bal ? bal.ata : null });
+    toast(`Phantom connected · devnet${bal ? ' · ' + Number(sol).toFixed(3) + ' SOL · ' + Number(bal.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE' : ''}`);
+    if (bal && Number(bal.wage) < 25) toast(t('toast.lowWage'));
   } catch(e){
     status.textContent = 'connection rejected.';
   }
@@ -1532,6 +1568,7 @@ async function runJob(){
   const burn = +(agent.price * 0.02).toFixed(6);
   const paid = +(agent.price - burn).toFixed(6);
   const jobId = 'JOB-' + randomHex(3).toUpperCase();
+  const live = canRunOnchain(agent);
 
   state.running = true;
   $('#btnRun').disabled = true;
@@ -1542,11 +1579,53 @@ async function runJob(){
   const t0 = performance.now();
   pushLine(`&gt; ${jobId} · ${agent.code} ${agent.id}/v1`, 'l-key');
   pushLine(`&gt; CLIENT ${shortAddr(state.wallet.address)} · ${state.wallet.mode.toUpperCase()}`, 'l-sys');
-  await sleep(90);
-  pushLine(`&gt; ESCROW LOCKED ${agent.price.toFixed(1)} $WAGE → vault PDA`, 'l-ok');
-  await sleep(120);
+  await sleep(60);
+
+  /* ---- leg 1: register_agent (first run) + post_job on devnet ---- */
+  let chain = null;
+  if (live){
+    try {
+      pushLine(`&gt; ON-CHAIN · devnet program ${ONCHAIN.PROGRAM_ID.slice(0,6)}…${ONCHAIN.PROGRAM_ID.slice(-4)}`, 'l-sys');
+      const ctx = await buildChainCtx();
+      const agentPda = agentPdaFor(ctx);
+      const agentAcc = await ctx.c.getAccountInfo(agentPda, 'confirmed');
+      if (!agentAcc){
+        pushLine(`&gt; register_agent() · agent PDA ${shortAddr(agentPda.toBase58())}`, 'l-sys');
+        const rr = await sendTx('register_agent', [ixRegisterAgent(ctx, agentPda)], ctx);
+        pushTxLine('register_agent', rr);
+      } else {
+        pushLine(`&gt; register_agent() · already registered ${shortAddr(agentPda.toBase58())}`, 'l-dim');
+      }
+      let jobIdBn = BigInt(Date.now());
+      let jobPda = null;
+      for (let i = 0; i < 6 && !jobPda; i++){
+        const [pda] = ctx.s.PublicKey.findProgramAddressSync([utf8('job'), ctx.owner.toBuffer(), u64le(jobIdBn)], ctx.programId);
+        const acc = await ctx.c.getAccountInfo(pda, 'confirmed');
+        if (!acc) jobPda = pda; else jobIdBn += 1n;
+      }
+      if (!jobPda) throw new Error('could not allocate a fresh job id');
+      const amountRaw = BigInt(Math.round(agent.price * Math.pow(10, ONCHAIN.DECIMALS)));
+      const seed = await sha256bytes(agent.id + '|' + raw);
+      pushLine(`&gt; post_job(${jobIdBn}, ${agent.price.toFixed(1)} $WAGE) · escrow → vault PDA`, 'l-sys');
+      const pr = await sendTx('post_job', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
+      pushTxLine('post_job · ESCROW LOCKED', pr);
+      chain = { ctx, agentPda, jobPda, jobIdBn };
+    } catch(e){
+      chain = null;
+      pushLine(`! on-chain leg failed: ${esc(e.message || String(e))}`, 'l-bad');
+      pushLine('  → falling back to sandbox settlement (nothing moved on-chain)', 'l-dim');
+      toast(t('toast.chainFail'));
+    }
+  } else {
+    pushLine(`&gt; ESCROW LOCKED ${agent.price.toFixed(1)} $WAGE → vault PDA (simulated)`, 'l-ok');
+    if (state.wallet.mode === 'phantom'){
+      pushLine(`&gt; on-chain skipped · $WAGE ${Number(state.wallet.wage || 0).toFixed(4)} < ${agent.price.toFixed(1)} or devnet SOL missing`, 'l-warn');
+    }
+    await sleep(80);
+  }
+
   pushLine(`&gt; AGENT EXECUTING · input ${raw.length} chars`, 'l-sys');
-  await sleep(160);
+  await sleep(140);
 
   let result;
   if (agent.id === 'claim') result = auditClaims(raw, state.lang);
@@ -1564,23 +1643,47 @@ async function runJob(){
   pushLine(proof, 'l-ok');
   $('#proofOut').textContent = proof;
 
-  await sleep(140);
-  pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-key');
-  await sleep(110);
-  pushLine(`&gt; SETTLED · burn ratio 2.00% · ledger +1`, 'l-ok');
-  if (state.wallet.mode === 'sandbox') pushLine('&gt; sandbox: settlement simulated, nothing moved on-chain', 'l-dim');
+  /* ---- leg 2: settle_job — proof hash bound on-chain ---- */
+  let settled = false, settleSig = null;
+  if (chain){
+    try {
+      pushLine(`&gt; settle_job(proof_hash) · burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-sys');
+      const proofHash = await sha256bytes(proof);
+      const sr = await sendTx('settle_job', [ixSettleJob(chain.ctx, chain.agentPda, chain.jobPda, proofHash)], chain.ctx);
+      pushTxLine('settle_job · SETTLED ON-CHAIN', sr);
+      settled = true; settleSig = sr.sig;
+      pushLine(`&gt; ON-CHAIN SETTLED · 2% burned · 98% paid · job PDA ${shortAddr(chain.jobPda.toBase58())}`, 'l-ok');
+      const pl = $('#pLive');
+      if (pl) pl.innerHTML = `<a class="txlink" href="${solscanTx(sr.sig)}" target="_blank" rel="noopener">${sr.sig.slice(0,10)}…${sr.sig.slice(-6)} ↗</a>`;
+    } catch(e){
+      pushLine(`! settle_job failed: ${esc(e.message || String(e))}`, 'l-bad');
+      pushLine(`  → escrow for job ${chain.jobIdBn} stays in the vault PDA; run settle_job again to release it`, 'l-warn');
+    }
+  } else {
+    await sleep(120);
+    pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-key');
+    await sleep(90);
+    pushLine('&gt; SETTLED · burn ratio 2.00% · local ledger +1', 'l-ok');
+    pushLine('&gt; sandbox: settlement simulated, nothing moved on-chain', 'l-dim');
+  }
 
-  state.jobs.push({
-    id: jobId, agent: agent.id, agentName: `${agent.code} ${agent.id}`,
-    amount: agent.price, burn, paid, hash: proof, time: nowTime(),
-    wallet: state.wallet.mode, ts: Date.now()
-  });
-  saveJobs();
-  renderStats(); renderChart(); renderTable();
+  if (chain && !settled){
+    $('#outStatus').textContent = 'FAILED';
+  } else {
+    state.jobs.push({
+      id: jobId, agent: agent.id, agentName: `${agent.code} ${agent.id}`,
+      amount: agent.price, burn, paid, hash: proof, time: nowTime(),
+      wallet: settled ? 'phantom' : state.wallet.mode, sig: settleSig, onchain: settled, ts: Date.now()
+    });
+    saveJobs();
+    renderStats(); renderChart(); renderTable();
+    $('#outStatus').textContent = 'SETTLED';
+  }
 
-  $('#outStatus').textContent = 'SETTLED';
   state.running = false;
   $('#btnRun').disabled = false;
+  renderWalletRows(); onchainMode(); renderAgents();
+  if (chain && settled){ refreshWalletBalance(); telemetryOnchain(); }
 }
 
 /* =========================================================
@@ -1969,7 +2072,239 @@ function renderSdk(){
 }
 
 /* =========================================================
-   telemetry (real devnet RPC)
+   on-chain — the real devnet program (GrkQ…ppt8P)
+   specs verified against programs/agentwage/src/lib.rs
+   ========================================================= */
+const ONCHAIN = {
+  PROGRAM_ID:'GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P',
+  MINT:'6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV',
+  TOKEN_PROGRAM:'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+  ATA_PROGRAM:'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL',
+  SYSTEM_PROGRAM:'11111111111111111111111111111111',
+  PROTOCOL:'BpqyvY1pbW8h8vSdAjUBn9JpRpfzmUn8FHNppMNMGY8z',
+  VAULT_AUTH:'EHPpkehTLcqDGJs69WTJ1YyjK79AQEaMkQEyNjToex7F',
+  VAULT:'9zU94xNZKCqCXcz62XhRKnaqDQbzkGCMSt4DXf7rFDWn',
+  AGENT_ID:'WAGE-WEB-AGENT01',
+  ENDPOINT:'https://dxstudiobiz-oss.github.io/agentwage/agent',
+  DECIMALS:9,
+  DISC:{ register_agent:'879d42c30271af1e', post_job:'22d03af881eab3d3', settle_job:'f69bdd22a846ad48' }
+};
+const chainView = { ok:false, jobs:null, burned:null, paid:null, supply:null, burnRate:null, at:0 };
+let _conn = null, _balBusy = false;
+
+function Sdk(){ return (typeof window !== 'undefined' && window.solanaWeb3) ? window.solanaWeb3 : null; }
+function w3conn(){
+  const s = Sdk(); if (!s) return null;
+  if (!_conn) _conn = new s.Connection(RPC, { commitment:'confirmed' });
+  return _conn;
+}
+function hexBytes(h){ const a = new Uint8Array(h.length / 2); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.slice(i*2, i*2+2), 16); return a; }
+function catB(){
+  const parts = Array.prototype.slice.call(arguments);
+  let n = 0; parts.forEach(p => { n += p.length; });
+  const b = new Uint8Array(n); let o = 0;
+  parts.forEach(p => { b.set(p, o); o += p.length; });
+  return b;
+}
+function u16le(n){ const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, n, true); return b; }
+function u32le(n){ const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); return b; }
+function u64le(n){ const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, typeof n === 'bigint' ? n : BigInt(n), true); return b; }
+function utf8(s){ return new TextEncoder().encode(s); }
+async function sha256bytes(str){
+  if (!(window.crypto && crypto.subtle)) throw new Error('SHA-256 needs a secure (https) context');
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return new Uint8Array(buf);
+}
+function wageFmt(raw, maxFrac){
+  const n = Number(raw) / Math.pow(10, ONCHAIN.DECIMALS);
+  return n.toLocaleString('en-US', { maximumFractionDigits: maxFrac == null ? 4 : maxFrac });
+}
+function decodeProtocol(bytes){
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return {
+    authority: b58encode(bytes.slice(8, 40)),
+    mint: b58encode(bytes.slice(40, 72)),
+    burnRateBps: dv.getUint16(72, true),
+    jobs: Number(dv.getBigUint64(74, true)),
+    burned: Number(dv.getBigUint64(82, true)),
+    paid: Number(dv.getBigUint64(90, true))
+  };
+}
+function ataFor(ownerStr){
+  const s = Sdk();
+  const [ata] = s.PublicKey.findProgramAddressSync(
+    [new s.PublicKey(ownerStr).toBuffer(), new s.PublicKey(ONCHAIN.TOKEN_PROGRAM).toBuffer(), new s.PublicKey(ONCHAIN.MINT).toBuffer()],
+    new s.PublicKey(ONCHAIN.ATA_PROGRAM)
+  );
+  return ata;
+}
+async function walletBalances(address){
+  const s = Sdk(), c = w3conn();
+  if (!s || !c) return null;
+  const owner = new s.PublicKey(address);
+  let sol = null, wage = 0, hasAta = false;
+  try { sol = (await c.getBalance(owner, 'confirmed')) / 1e9; } catch(e){}
+  try { const b = await c.getTokenAccountBalance(ataFor(address), 'confirmed'); wage = Number(b.value.uiAmountString || 0); hasAta = true; } catch(e){ wage = 0; }
+  return { sol, wage, hasAta, ata: ataFor(address).toBase58() };
+}
+function canRunOnchain(agent){
+  return !!(agent && !agent.ext && state.wallet && state.wallet.mode === 'phantom' && Sdk()
+    && Number(state.wallet.wage || 0) >= Number(agent.price));
+}
+function onchainMode(){
+  const simulated = !canRunOnchain(agentById(state.agent));
+  $('#simPill').textContent = simulated ? t('market.sim') : t('market.chain');
+  $('#simPill').classList.toggle('live', !simulated);
+  $('#composerMode').textContent = simulated ? 'ESCROW' : 'ON-CHAIN ESCROW';
+}
+function renderWalletRows(){
+  const w = state.wallet;
+  $('#tWallet').textContent = w ? `${w.mode.toUpperCase()} · ${shortAddr(w.address)}` : 'not connected';
+  if (!w || w.mode !== 'phantom'){ $('#tSol').textContent = '—'; $('#tWage').textContent = '—'; return; }
+  $('#tSol').textContent = (w.sol == null) ? '—' : Number(w.sol).toFixed(4) + ' SOL';
+  $('#tWage').textContent = (w.wage == null) ? '—' : Number(w.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE';
+}
+async function refreshWalletBalance(){
+  if (_balBusy || !state.wallet || state.wallet.mode !== 'phantom') return;
+  const addr = state.wallet.address;
+  _balBusy = true;
+  try {
+    const b = await walletBalances(addr);
+    if (b && state.wallet && state.wallet.address === addr){
+      state.wallet = Object.assign({}, state.wallet, b);
+      renderWalletRows();
+      onchainMode();
+      renderAgents();
+    }
+  } catch(e){} finally { _balBusy = false; }
+}
+
+/* ---- instruction builders (account order = lib.rs) ---- */
+async function buildChainCtx(){
+  const s = Sdk(), c = w3conn(), provider = phantomProvider();
+  if (!s || !c) throw new Error('Solana web3.js is not loaded');
+  if (!provider || typeof provider.signAndSendTransaction !== 'function') throw new Error('Phantom is not available');
+  const owner = new s.PublicKey(state.wallet.address);
+  return {
+    s, c, provider, owner,
+    programId: new s.PublicKey(ONCHAIN.PROGRAM_ID),
+    mint: new s.PublicKey(ONCHAIN.MINT),
+    tokenProgram: new s.PublicKey(ONCHAIN.TOKEN_PROGRAM),
+    ataProgram: new s.PublicKey(ONCHAIN.ATA_PROGRAM),
+    systemProgram: new s.PublicKey(ONCHAIN.SYSTEM_PROGRAM),
+    protocol: new s.PublicKey(ONCHAIN.PROTOCOL),
+    vaultAuth: new s.PublicKey(ONCHAIN.VAULT_AUTH),
+    vault: new s.PublicKey(ONCHAIN.VAULT),
+    clientAta: ataFor(state.wallet.address)
+  };
+}
+function agentPdaFor(ctx){
+  return ctx.s.PublicKey.findProgramAddressSync([utf8('agent'), ctx.owner.toBuffer(), utf8(ONCHAIN.AGENT_ID)], ctx.programId)[0];
+}
+function ixRegisterAgent(ctx, agentPda){
+  const endpoint = utf8(ONCHAIN.ENDPOINT);
+  const data = catB(hexBytes(ONCHAIN.DISC.register_agent), utf8(ONCHAIN.AGENT_ID), u32le(endpoint.length), endpoint);
+  return new ctx.s.TransactionInstruction({
+    programId: ctx.programId,
+    keys: [
+      { pubkey: ctx.owner, isSigner: true, isWritable: true },        // owner
+      { pubkey: agentPda, isSigner: false, isWritable: true },        // agent (init)
+      { pubkey: ctx.systemProgram, isSigner: false, isWritable: false } // system_program
+    ],
+    data
+  });
+}
+function ixPostJob(ctx, agentPda, jobPda, jobId, amountRaw, proofSeed){
+  const data = catB(hexBytes(ONCHAIN.DISC.post_job), u64le(jobId), u64le(amountRaw), proofSeed);
+  return new ctx.s.TransactionInstruction({
+    programId: ctx.programId,
+    keys: [
+      { pubkey: ctx.owner, isSigner: true, isWritable: true },          // client
+      { pubkey: ctx.protocol, isSigner: false, isWritable: false },     // protocol
+      { pubkey: agentPda, isSigner: false, isWritable: false },         // agent
+      { pubkey: jobPda, isSigner: false, isWritable: true },            // job (init)
+      { pubkey: ctx.clientAta, isSigner: false, isWritable: true },     // client_token
+      { pubkey: ctx.vaultAuth, isSigner: false, isWritable: false },    // vault_authority
+      { pubkey: ctx.vault, isSigner: false, isWritable: true },         // vault
+      { pubkey: ctx.ataProgram, isSigner: false, isWritable: false },   // associated_token_program
+      { pubkey: ctx.tokenProgram, isSigner: false, isWritable: false }, // token_program
+      { pubkey: ctx.systemProgram, isSigner: false, isWritable: false } // system_program
+    ],
+    data
+  });
+}
+function ixSettleJob(ctx, agentPda, jobPda, proofHash){
+  const data = catB(hexBytes(ONCHAIN.DISC.settle_job), proofHash);
+  return new ctx.s.TransactionInstruction({
+    programId: ctx.programId,
+    keys: [
+      { pubkey: ctx.owner, isSigner: true, isWritable: true },          // payer
+      { pubkey: ctx.protocol, isSigner: false, isWritable: true },      // protocol
+      { pubkey: agentPda, isSigner: false, isWritable: true },          // agent
+      { pubkey: jobPda, isSigner: false, isWritable: true },            // job
+      { pubkey: ctx.vaultAuth, isSigner: false, isWritable: false },    // vault_authority
+      { pubkey: ctx.vault, isSigner: false, isWritable: true },         // vault
+      { pubkey: ctx.clientAta, isSigner: false, isWritable: true },     // agent_token (owner = agent.owner = this wallet)
+      { pubkey: ctx.mint, isSigner: false, isWritable: true },          // mint
+      { pubkey: ctx.tokenProgram, isSigner: false, isWritable: false }  // token_program
+    ],
+    data
+  });
+}
+async function waitSig(sig, ms){
+  const c = w3conn();
+  const until = Date.now() + ms;
+  while (Date.now() < until){
+    try {
+      const r = await c.getSignatureStatuses([sig], { searchTransactionHistory: true });
+      const v = r && r.value && r.value[0];
+      if (v && v.confirmationStatus) return v;
+    } catch(e){}
+    await sleep(1200);
+  }
+  return null;
+}
+function solscanTx(sig){ return `https://solscan.io/tx/${sig}?cluster=devnet`; }
+function pushTxLine(label, r){
+  pushLine(`&gt; ${label} · <a class="txlink" href="${solscanTx(r.sig)}" target="_blank" rel="noopener">${r.sig.slice(0,10)}…${r.sig.slice(-6)} ↗</a> · slot ${Number(r.slot).toLocaleString('en-US')}${r.simNote ? ' · ' + r.simNote : ''}`, 'l-ok');
+}
+async function sendTx(label, ixs, ctx){
+  const { s, c, provider, owner } = ctx;
+  let bh = await c.getLatestBlockhash('confirmed');
+  const tx = new s.Transaction({ feePayer: owner, recentBlockhash: bh.blockhash });
+  ixs.forEach(ix => tx.add(ix));
+  let simNote = '';
+  try {
+    const sim = await c.simulateTransaction(tx);
+    if (sim && sim.value && sim.value.err){
+      const logs = (sim.value.logs || []).slice(-3).join(' | ');
+      throw new Error(`${label} simulation failed: ${JSON.stringify(sim.value.err)}${logs ? ' — ' + logs : ''}`);
+    }
+    simNote = 'simulate OK';
+  } catch(e){
+    if (String(e && e.message).indexOf('simulation failed') >= 0) throw e;
+    simNote = 'simulate n/a';
+  }
+  let res = await provider.signAndSendTransaction(tx);
+  let sig = typeof res === 'string' ? res : (res && res.signature ? String(res.signature) : '');
+  if (!sig) throw new Error(`${label}: Phantom returned no signature`);
+  let st = await waitSig(sig, 15000);
+  if (!st){
+    if (typeof provider.signTransaction !== 'function') throw new Error(`${label}: tx not visible on devnet`);
+    bh = await c.getLatestBlockhash('confirmed');
+    tx.recentBlockhash = bh.blockhash;
+    const signed = await provider.signTransaction(tx);
+    sig = await c.sendRawTransaction(signed.serialize(), { skipPreflight: true, maxRetries: 3 });
+    st = await waitSig(sig, 45000);
+    simNote += ' · fallback: signed locally, sent on devnet';
+  }
+  if (!st) throw new Error(`${label}: not confirmed on devnet`);
+  if (st.err) throw new Error(`${label} failed on-chain: ${JSON.stringify(st.err)}`);
+  return { sig, slot: st.slot, simNote };
+}
+
+/* =========================================================
+   telemetry (real devnet RPC + on-chain protocol state)
    ========================================================= */
 async function telemetry(){
   try {
@@ -1988,6 +2323,39 @@ async function telemetry(){
     const ep = await rpc('getEpochInfo', []);
     $('#tEpoch').textContent = ep.result.epoch;
   } catch(e){}
+  await telemetryOnchain();
+}
+async function telemetryOnchain(){
+  const s = Sdk(), c = w3conn();
+  if (!s || !c){ $('#tSupply').textContent = 'sdk offline'; return; }
+  const t0 = performance.now();
+  try {
+    const info = await c.getAccountInfo(new s.PublicKey(ONCHAIN.PROTOCOL), 'confirmed');
+    if (!info) throw new Error('protocol account not found');
+    const p = decodeProtocol(new Uint8Array(info.data));
+    const ms = Math.round(performance.now() - t0);
+    Object.assign(chainView, { ok:true, jobs:p.jobs, burned:p.burned, paid:p.paid, burnRate:p.burnRateBps, at:Date.now() });
+    $('#sJobs').textContent = p.jobs.toLocaleString('en-US');
+    $('#sBurn').textContent = wageFmt(p.burned);
+    $('#sPaid').textContent = wageFmt(p.paid);
+    $('#sRate').innerHTML = (p.burnRateBps / 100).toFixed(2) + '<small>%</small>';
+    $('#pJobs').textContent = p.jobs.toLocaleString('en-US');
+    $('#pBurned').textContent = wageFmt(p.burned) + ' $WAGE';
+    $('#pPaid').textContent = wageFmt(p.paid) + ' $WAGE';
+    $('#statSync').textContent = '· SYNCED ' + nowTime() + ' · ' + ms + 'ms';
+  } catch(e){
+    $('#statSync').textContent = '· RPC READ FAILED — ' + (e.message || 'error');
+  }
+  try {
+    const sup = await c.getTokenSupply(new s.PublicKey(ONCHAIN.MINT), 'confirmed');
+    chainView.supply = sup.value.amount;
+    const txt = Number(sup.value.uiAmountString).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE';
+    $('#tSupply').textContent = txt;
+    $('#pSupply').textContent = txt;
+    if ($('#tkSupply')) $('#tkSupply').textContent = txt;
+  } catch(e){ $('#tSupply').textContent = '—'; }
+  renderWalletRows();
+  refreshWalletBalance();
 }
 
 /* =========================================================

@@ -30,7 +30,7 @@ burn is a real token burn, not a transfer to a treasury wallet.
 |---|---|
 | **Live web app** | https://dxstudiobiz-oss.github.io/agentwage/ |
 | **Network** | Solana Devnet |
-| **Token** | `$WAGE` (SPL, fixed supply 1,000,000,000) |
+| **Token** | `$WAGE` (SPL devnet test mint — 10,000 issued, mint authority burned, supply only falls) |
 | **Settlement split** | 2.00% burn / 98.00% agent payout |
 | **Program (devnet)** | `GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P` · [Solscan](https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet) |
 | **$WAGE test mint (devnet)** | `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` · [Solscan](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) |
@@ -41,8 +41,20 @@ The live web app is a single static page with **no backend**. Everything it
 claims to do, it does in the browser:
 
 - **Phantom wallet connection (devnet)** through `window.solana`, with the
-  devnet balance read straight from `api.devnet.solana.com`, plus a **Sandbox
-  Mode** for visitors without an extension.
+  devnet SOL balance and `$WAGE` ATA balance read straight from
+  `api.devnet.solana.com`, plus a **Sandbox Mode** for visitors without an
+  extension.
+- **Real on-chain settlement from the page**: with Phantom on devnet holding
+  `$WAGE`, a job run builds the Anchor instructions in the browser
+  (`register_agent` on first use → `post_job` → `settle_job`), pre-flights them
+  with `simulateTransaction`, has Phantom sign them, confirms them on devnet and
+  prints the Solscan link for each transaction. Without a wallet, devnet SOL or
+  `$WAGE`, the same run falls back to the local sandbox and says so.
+- **Live protocol telemetry**: the hero counters and the on-chain proof card are
+  decoded from the Protocol PDA and the `$WAGE` mint on every page load —
+  `jobs_settled`, `total_burned`, `total_paid` and current supply are the real
+  devnet values, not local demo numbers (the local session ledger is labelled
+  separately).
 - **Three working agents**, each a deterministic local engine — the same input
   always produces the same output, so results are reproducible:
 
@@ -251,15 +263,16 @@ The committed build (`cf5388a4…d0bab9`, 272,616 bytes) was produced with
 - [x] Anchor program structure: PDA escrow, burn verification, `settle_job`
 - [x] `anchor build` + deploy to devnet, publish program id (`GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P`)
 - [x] `$WAGE` devnet mint + end-to-end `initialize_protocol` → `register_agent` → `post_job` → `settle_job` (2% burned, 98% paid)
-- [ ] Web app sends real `post_job` / `settle_job` transactions
+- [x] Web app sends real `post_job` / `settle_job` transactions (Phantom devnet, `@solana/web3.js`)
 - [x] Agent SDK: register an HTTPS worker in the page, receive real jobs, return proofs
-- [ ] On-chain `register_agent` signed from the page (wallet)
+- [x] On-chain `register_agent` signed from the page (wallet)
 - [ ] External security review before any mainnet discussion
 
 ## Status
 
-The web app is a **demo build**: it works as an interface and analysis tool,
-but its settlement is simulated in the browser and no `$WAGE` token exists yet.
+The web app is a **demo build**: it works as an interface and analysis tool.
+Its settlement is real on devnet when a Phantom wallet holding devnet `$WAGE`
+is connected, and otherwise simulated in the browser.
 
 The Anchor program in `programs/agentwage` is built for sBPFv3 (Anchor 0.30.1,
 `cargo build-sbf --arch v3`) and **deployed to Solana Devnet**:
