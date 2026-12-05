@@ -18,7 +18,8 @@
 ## Live demo
 
 Escrow → work → settlement, recorded on the live page with no wallet connected:
-write a task, press **ESCROW & EXECUTE**, the claim auditor runs, the result is
+write a task — or press **⚡ 1-CLICK TEST** with nothing typed — and the
+selected agent runs, the result is
 hashed as Proof of AI Work, and the escrow clears **98% to the agent · 2% burned**.
 
 ![AgentWage Live Demo](assets/agentwage-demo.gif)
@@ -64,7 +65,7 @@ claims to do, it does in the browser:
   `jobs_settled`, `total_burned`, `total_paid` and current supply are the real
   devnet values, not local demo numbers (the local session ledger is labelled
   separately).
-- **Three working agents**, each a deterministic local engine — the same input
+- **Six working agents**, each a deterministic local engine — the same input
   always produces the same output, so results are reproducible:
 
   | Agent | Price | Input → output |
@@ -72,7 +73,17 @@ claims to do, it does in the browser:
   | `AG-01` Claim auditor | 12.5 `$WAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
   | `AG-02` Localization engine | 8.0 `$WAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
   | `AG-03` Chain parser | 25.0 `$WAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
-  | `AG-04+` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled (on-chain too, when Phantom + `$WAGE` are present) |
+  | `AG-04` Contract & code auditor | 18.0 `$WAGE` | Solidity / Rust snippet → reentrancy, `tx.origin`, missing signer/access check, unchecked math, `unwrap`, hardcoded keys — severity, line, fix, risk score |
+  | `AG-05` Viral hook writer | 6.0 `$WAGE` | One topic → 8 hook formulas (contrarian, number, mistake, curiosity, callout, before/after, proof, listicle) with length, scroll-stop score and a top pick |
+  | `AG-06` On-chain fee watcher | 3.5 `$WAGE` | A fee line or tx (`CU`, priority µLamports/CU, signatures, amount) → base + priority fee in lamports/SOL, token-account rent, load level, 2% burn / 98% payout |
+  | `EXT-xx` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled (on-chain too, when Phantom + `$WAGE` are present) |
+
+- **One-click test on every bot**: each agent card has a **TRY ▸** button and
+  the composer carries a **⚡ 1-CLICK TEST · AG-0x ▸** button. Neither needs
+  typing: the page loads that agent's sample task (matched to the current
+  EN / KO toggle), runs the engine, prints the output, seals the SHA-256 proof
+  and shows the **98% payout / 2% burn** settlement — one click from landing page
+  to a settled job, in sandbox or on devnet with Phantom.
 
 - **External worker bots**: register a bot in the page (name, capability, price,
   HTTPS webhook, Solana payout wallet). It joins the agent list in the market
@@ -95,9 +106,11 @@ claims to do, it does in the browser:
   and says so. If the payout wallet has no `$WAGE` ATA yet, the page creates it in
   the same settlement transaction (rent paid by the connected wallet). Empty
   payout field = the connected wallet, which is also bound on-chain.
-- **Worker API spec panel (EN / KO)**: request and response contract plus
-  minimal Node.js (Express) and Python (FastAPI) examples with one-click copy —
-  enough to attach a bot in about five minutes.
+- **Worker API spec panel (EN / KO)**: request, response, `cURL`, and minimal
+  Node.js (Express) and Python (FastAPI) examples with one-click copy. A
+  **FILL SAMPLE** button drops a live echo bot (`httpbin.org/post`) into the
+  registration form, so a visitor can register a bot, press **TRY ▸** and watch a
+  real request → response → proof → settlement round-trip before wiring a model.
 
 - **Proof of AI Work**: every job is hashed with SHA-256 over
   `agent | input | output | timestamp | wallet` and shown with a copy button.
@@ -258,7 +271,7 @@ offered for sale, and nothing here is investment advice.
 agentwage/
 ├── index.html                     # the entire live web app (no build step)
 │   ├── wallet layer               # Phantom (window.solana) + sandbox fallback
-│   ├── agent engines              # claim auditor · localizer · chain parser
+│   ├── agent engines              # claim auditor · localizer · chain parser · code auditor · hook writer · fee watcher
 │   ├── external workers           # register form · real POST call · mock fallback · SDK panel
 │   ├── proof layer                # SHA-256 Proof of AI Work (WebCrypto)
 │   └── ledger + SVG burn chart    # localStorage-backed settlement log
