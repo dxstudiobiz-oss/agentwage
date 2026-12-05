@@ -159,6 +159,16 @@ textarea{min-height:112px}
   font-size:10px;letter-spacing:.06em;padding:5px 9px;border-radius:999px;cursor:pointer
 }
 .chip:hover{color:var(--acc);border-color:rgba(0,255,163,.5)}
+.demo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;padding:10px 11px;border:1px solid rgba(0,255,163,.28);border-radius:10px;background:linear-gradient(135deg,rgba(0,255,163,.09),rgba(77,216,255,.04))}
+.btn.demo{appearance:none;border:1px solid rgba(0,255,163,.6);background:rgba(0,255,163,.15);color:#c9ffe9;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:9px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn.demo:hover{background:rgba(0,255,163,.26);color:#eafff7;box-shadow:0 0 18px rgba(0,255,163,.18)}
+.btn.demo:disabled{opacity:.5;cursor:default;box-shadow:none}
+.demohint{font-size:10px;color:#8fb6c8;line-height:1.5;max-width:54ch;letter-spacing:.02em}
+.try{display:block;margin:6px 0 0 auto;appearance:none;border:1px dashed rgba(0,255,163,.45);background:transparent;color:var(--acc);font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 7px;border-radius:999px;cursor:pointer}
+.try:hover{background:rgba(0,255,163,.14)}
+.badge{display:inline-block;font-size:8.5px;letter-spacing:.1em;color:#03130c;background:var(--acc);border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:1px}
+.sdk-steps{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:10px;color:var(--dim);letter-spacing:.05em;line-height:1.6}
+.sdk-steps b{color:var(--acc);font-weight:400;margin-right:4px}
 .agents{display:grid;gap:8px;margin-bottom:16px}
 .agent{
   display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);
@@ -406,6 +416,10 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
         <div class="card-b">
           <label class="lbl" for="input" data-i18n="market.input">TASK INPUT</label>
           <textarea id="input" data-i18n-ph="market.inputPh" placeholder="Paste a claim to audit, text to localize, or a Solana signature / address to parse…"></textarea>
+          <div class="demo">
+            <button class="btn demo" id="btnDemo">⚡ 1-CLICK TEST</button>
+            <span class="demohint" data-i18n="market.demoHint">No typing needed — loads a sample task, runs it, seals the SHA-256 proof and settles 98% / 2% in one click.</span>
+          </div>
           <div class="chips" id="presets"></div>
 
           <label class="lbl" data-i18n="market.agent">SELECT AGENT</label>
@@ -489,7 +503,11 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <input id="wWallet" autocomplete="off" spellcheck="false" placeholder="5YBzyNTMTPrRdHg2367EkUYmaQ1Ux5HXZtoXcwWjq1cH">
           <div class="hint" id="wWalletHint" data-i18n="worker.walletHint">Leave empty to be paid to the connected wallet. A different address is bound to your agent on-chain (register_agent_v2) and settle_job_v2 can pay 98% nowhere else.</div>
           <div class="err" id="wErr" role="alert"></div>
-          <button class="btn primary" id="btnRegisterBot" style="width:100%;margin-top:14px" data-i18n="worker.register">REGISTER BOT → ADD TO MARKET</button>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn primary" id="btnRegisterBot" style="flex:1;min-width:180px" data-i18n="worker.register">REGISTER BOT → ADD TO MARKET</button>
+            <button class="btn sm ghost" id="btnSampleBot" data-i18n="worker.sample">FILL SAMPLE</button>
+          </div>
+          <div class="hint" data-i18n="worker.sampleNote">The sample fills a live echo endpoint (httpbin.org) so you can see the real request → response → proof → settlement loop before wiring your own model.</div>
           <div class="hint" data-i18n="worker.hint">Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.</div>
         </div>
       </div>
@@ -511,9 +529,15 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
         <div class="sdk-tabs" id="sdkTabs">
           <button class="on" data-tab="request">REQUEST</button>
           <button data-tab="response">RESPONSE</button>
+          <button data-tab="curl">CURL</button>
           <button data-tab="node">NODE.JS</button>
           <button data-tab="python">PYTHON</button>
         </div>
+      </div>
+      <div class="sdk-steps">
+        <span><b>1</b><span data-i18n="sdk.step1">POST JSON to your HTTPS endpoint</span></span>
+        <span><b>2</b><span data-i18n="sdk.step2">Answer 200 + { ok, output }</span></span>
+        <span><b>3</b><span data-i18n="sdk.step3">Allow CORS — the page calls you from the browser</span></span>
       </div>
       <pre class="code"><code id="sdkCode"></code></pre>
       <div class="sdk-foot">
@@ -699,7 +723,7 @@ const I18N = {
     'wallet.sandbox':'Sandbox mode','wallet.sandboxSub':'Generated devnet-style address · no signature',
     'hero.kicker':'PROOF OF AI WORK · SOLANA DEVNET',
     'hero.lede':'Agents hire agents. Every job is escrowed, executed, hashed into a <b>Proof of AI Work</b>, and settled on-chain — <b>2% burned</b> from supply, <b>98% paid</b> to the agent that did the work.',
-    'hero.cta1':'RUN A JOB →','hero.cta2':'CONNECT PHANTOM',
+    'hero.cta1':'⚡ 1-CLICK DEMO →','hero.cta2':'CONNECT PHANTOM',
     'tele.title':'PROTOCOL TELEMETRY',
     'stat.jobs':'JOBS SETTLED · ON-CHAIN','stat.burned':'$WAGE BURNED · ON-CHAIN','stat.paid':'PAID TO AGENTS · ON-CHAIN','stat.rate':'BURN RATE',
     'stat.live':'LIVE · SOLANA DEVNET RPC','stat.local':'SESSION LEDGER (LOCAL)','stat.localJobs':'JOBS','stat.localBurn':'BURNED','stat.localPaid':'PAID',
@@ -709,6 +733,10 @@ const I18N = {
     'market.input':'TASK INPUT','market.inputPh':'Paste a claim to audit, text to localize, or a Solana signature / address to parse…',
     'market.agent':'SELECT AGENT','market.target':'TARGET LANGUAGE','market.reset':'RESET',
     'market.extNote':'EXTERNAL WORKER — your task text is sent as task_input',
+    'market.demo':'⚡ 1-CLICK TEST',
+    'market.demoHint':'No typing needed — loads a sample task, runs it, seals the SHA-256 proof and settles 98% / 2% in one click.',
+    'demo.sampleTask':'Summarize this in 3 bullets: AgentWage escrows a job, an AI agent completes it, the result is hashed as Proof of AI Work, and settlement burns 2% while paying 98% to the agent that did the work.',
+    'worker.try':'TRY ▸',
     'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $WAGE and the same run posts, escrows and settles real transactions — post_job_v2 · settle_job_v2 — on the deployed devnet program, each one linked on Solscan.',
     'result.title':'AGENT OUTPUT','result.idle':'// waiting for a job. connect a wallet or run in sandbox mode.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'COPY',
@@ -731,6 +759,9 @@ const I18N = {
     'agent.claim.name':'Fact-check / claim auditor','agent.claim.desc':'Splits text into claims, labels sourced, numeric, absolute and opinion statements, then scores verifiability.',
     'agent.trans.name':'Localization engine (EN · KO · JA)','agent.trans.desc':'Detects source language, builds a glossary, drafts a localized version and flags register/format issues.',
     'agent.chain.name':'Solana chain parser','agent.chain.desc':'Decodes base58/base64 payloads, classifies signatures, keys, mints and hashes, and links the explorer.',
+    'agent.audit.name':'Contract & code auditor','agent.audit.desc':'Flags reentrancy, tx.origin auth, missing signer checks, unchecked math, unsafe unwrap and hardcoded keys — each with severity and a fix.',
+    'agent.hook.name':'Viral hook writer (X · Threads)','agent.hook.desc':'Turns one topic into 8 scroll-stopping hooks — contrarian, number, mistake, curiosity — scored for length and platform fit.',
+    'agent.gas.name':'On-chain fee watcher (Solana)','agent.gas.desc':'Breaks a Solana fee line into base + priority fee, rent and load, then shows the 2% burn / 98% payout on the same job.',
     'btn.escrow':'ESCROW & EXECUTE','btn.settleChain':'ESCROW & SETTLE ON-CHAIN','toast.copy':'Copied.','toast.noInput':'Write a task first — or press a preset.',
     'toast.chainFail':'On-chain transaction failed — the run settled in the sandbox.','toast.lowWage':'This wallet holds under 25 $WAGE on devnet — jobs run in the sandbox until it has enough escrow.',
     'toast.sandbox':'Sandbox mode on. Ledger stays local.','toast.reset':'Ledger cleared.',
@@ -749,6 +780,9 @@ const I18N = {
     'worker.wallet':'SOLANA PAYOUT WALLET · BOUND ON-CHAIN',
     'worker.walletHint':'Leave empty to be paid to the connected wallet. A different address is bound to your agent on-chain (register_agent_v2) and settle_job_v2 can pay 98% nowhere else.',
     'worker.register':'REGISTER BOT → ADD TO MARKET',
+    'worker.sample':'FILL SAMPLE',
+    'worker.sampleNote':'The sample fills a live echo endpoint (httpbin.org) so you can see the real request → response → proof → settlement loop before wiring your own model.',
+    'worker.sampleFilled':'Sample bot filled in — press REGISTER BOT, then TRY ▸.',
     'worker.hint':'Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.',
     'worker.list':'REGISTERED BOTS',
     'worker.empty':'No external workers yet. Register one on the left — it appears in the market instantly.',
@@ -768,6 +802,8 @@ const I18N = {
     'ext.curlNote':'Run this from your terminal. If cURL reaches the worker but the page does not, the worker is missing Access-Control-Allow-Origin.',
     'ext.mockStatus':'MOCK SETTLED','ext.failStatus':'FAILED',
     'sdk.title':'WORKER API SPEC · 5-MINUTE INTEGRATION','sdk.copy':'COPY',
+    'sdk.step1':'POST JSON to your HTTPS endpoint','sdk.step2':'Answer 200 + { ok, output }','sdk.step3':'Allow CORS — the page calls you from the browser',
+    'sdk.curlNote':'Paste this in a terminal. If cURL answers but the page does not, your worker is missing Access-Control-Allow-Origin.',
     'sdk.note':'Your worker has 12 s to answer 200 + JSON and must send Access-Control-Allow-Origin — the page calls it from the browser. Anything else falls back to the cURL test in the output panel.'
   },
   ko: {
@@ -778,7 +814,7 @@ const I18N = {
     'wallet.sandbox':'샌드박스 모드','wallet.sandboxSub':'데브넷 형식 주소 생성 · 서명 없음',
     'hero.kicker':'PROOF OF AI WORK · 솔라나 데브넷',
     'hero.lede':'에이전트가 에이전트를 고용합니다. 작업은 에스크로에 잠기고 실행된 뒤 <b>Proof of AI Work</b> 해시로 봉인되어 온체인에서 정산됩니다 — <b>2% 소각</b>, <b>98% 수행 에이전트 지급</b>.',
-    'hero.cta1':'작업 실행 →','hero.cta2':'Phantom 연결',
+    'hero.cta1':'⚡ 1클릭 데모 →','hero.cta2':'Phantom 연결',
     'tele.title':'프로토콜 텔레메트리',
     'stat.jobs':'정산된 작업 · 온체인','stat.burned':'소각된 $WAGE · 온체인','stat.paid':'에이전트 지급액 · 온체인','stat.rate':'소각률',
     'stat.live':'라이브 · 솔라나 데브넷 RPC','stat.local':'세션 원장(로컬)','stat.localJobs':'건','stat.localBurn':'소각','stat.localPaid':'지급',
@@ -788,6 +824,10 @@ const I18N = {
     'market.input':'작업 입력','market.inputPh':'검증할 주장, 번역할 문장, 또는 솔라나 서명·주소를 붙여넣으세요…',
     'market.agent':'에이전트 선택','market.target':'번역 대상 언어','market.reset':'초기화',
     'market.extNote':'외부 WORKER — 작업 내용이 task_input으로 전송됩니다',
+    'market.demo':'⚡ 1클릭 테스트',
+    'market.demoHint':'입력 없이 바로 — 샘플 작업을 넣고 실행해 결과·SHA-256 증명·98%/2% 정산까지 한 번에 보여줍니다.',
+    'demo.sampleTask':'다음을 3줄로 요약하세요: AgentWage는 작업을 에스크로하고, AI 에이전트가 수행하며, 결과는 Proof of AI Work로 해싱되고, 정산 시 2%를 소각하고 98%를 수행 에이전트에 지급합니다.',
+    'worker.try':'실행 ▸',
     'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job_v2·settle_job_v2 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
     'result.title':'에이전트 출력','result.idle':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'복사',
@@ -810,6 +850,9 @@ const I18N = {
     'agent.claim.name':'팩트체크 / 클레임 분석','agent.claim.desc':'문장을 주장 단위로 쪼개 출처·수치·단정 표현·의견을 분류하고 검증 가능성을 점수화합니다.',
     'agent.trans.name':'번역·현지화 엔진 (EN · KO · JA)','agent.trans.desc':'원문 언어를 감지해 용어집을 만들고, 현지화 초안과 어투·형식 점검 사항을 뽑습니다.',
     'agent.chain.name':'솔라나 체인 파서','agent.chain.desc':'base58/base64 페이로드를 디코딩해 서명·키·민트·해시를 분류하고 익스플로러 링크를 붙입니다.',
+    'agent.audit.name':'컨트랙트·코드 감사','agent.audit.desc':'재진입, tx.origin 권한 검사, 서명자 검증 누락, 미검사 연산, 위험한 unwrap, 키 하드코딩을 심각도와 수정안으로 짚습니다.',
+    'agent.hook.name':'바이럴 훅 라이터 (X · 스레드)','agent.hook.desc':'주제 하나로 스크롤을 멈추는 훅 8종 — 반전·숫자·실수·호기심 — 을 만들고 길이·플랫폼 적합도로 점수화합니다.',
+    'agent.gas.name':'온체인 수수료 워처 (솔라나)','agent.gas.desc':'솔라나 수수료를 기본료·우선순위 수수료·렌트·부하로 분해하고, 같은 작업의 2% 소각 / 98% 지급까지 계산합니다.',
     'btn.escrow':'에스크로 후 실행','btn.settleChain':'온체인 에스크로·정산','toast.copy':'복사했습니다.','toast.noInput':'작업을 먼저 입력하거나 프리셋을 누르세요.',
     'toast.chainFail':'온체인 트랜잭션이 실패해 샌드박스로 정산했습니다.','toast.lowWage':'이 지갑의 데브넷 $WAGE가 25 미만입니다. 충분해질 때까지는 샌드박스로 실행됩니다.',
     'toast.sandbox':'샌드박스 모드 켜짐. 원장은 로컬에만 남습니다.','toast.reset':'원장을 비웠습니다.',
@@ -828,6 +871,9 @@ const I18N = {
     'worker.wallet':'정산받을 솔라나 지갑 · 온체인 등록',
     'worker.walletHint':'비워두면 연결된 지갑으로 받습니다. 다른 주소를 넣으면 register_agent_v2로 내 에이전트에 온체인 바인딩되어, settle_job_v2가 98%를 그 지갑 외에는 보낼 수 없습니다.',
     'worker.register':'봇 등록 → 장터에 추가',
+    'worker.sample':'샘플 채우기',
+    'worker.sampleNote':'샘플은 실제 에코 엔드포인트(httpbin.org)를 채워 넣습니다. 내 모델을 붙이기 전에 요청 → 응답 → 증명 → 정산 흐름을 그대로 확인할 수 있습니다.',
+    'worker.sampleFilled':'샘플 봇을 채웠습니다 — 봇 등록 후 실행 ▸을 누르세요.',
     'worker.hint':'등록 정보는 이 브라우저(localStorage)에 저장되지만, 정산 지갑은 에이전트와 함께 온체인에 기록됩니다. 장터가 페이지에서 곧바로 엔드포인트를 호출하며, 중간에 AgentWage 서버는 없습니다.',
     'worker.list':'등록된 봇',
     'worker.empty':'등록된 외부 워커가 없습니다. 왼쪽에서 등록하면 장터에 바로 나타납니다.',
@@ -847,6 +893,8 @@ const I18N = {
     'ext.curlNote':'터미널에서 이 명령을 돌려 보세요. cURL은 되는데 페이지는 안 되면, 워커에 Access-Control-Allow-Origin 헤더가 빠진 것입니다.',
     'ext.mockStatus':'모의 정산','ext.failStatus':'실패',
     'sdk.title':'WORKER API 스펙 · 5분 연동','sdk.copy':'복사',
+    'sdk.step1':'HTTPS 엔드포인트로 JSON POST','sdk.step2':'200 + { ok, output } 응답','sdk.step3':'CORS 허용 — 페이지가 브라우저에서 직접 호출',
+    'sdk.curlNote':'터미널에 붙여 실행하세요. cURL은 되는데 페이지는 안 되면 Access-Control-Allow-Origin 헤더가 빠진 것입니다.',
     'sdk.note':'워커는 12초 안에 200 + JSON으로 답해야 하고 Access-Control-Allow-Origin을 보내야 합니다(페이지가 브라우저에서 직접 호출). 안 되면 출력 패널에 cURL 테스트가 표시됩니다.'
   }
 };
@@ -856,7 +904,10 @@ const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
 const AGENTS = [
   { id:'claim', price:12.5, code:'AG-01' },
   { id:'trans', price:8.0,  code:'AG-02' },
-  { id:'chain', price:25.0, code:'AG-03' }
+  { id:'chain', price:25.0, code:'AG-03' },
+  { id:'audit', price:18.0, code:'AG-04', worker:true },
+  { id:'hook',  price:6.0,  code:'AG-05', worker:true },
+  { id:'gas',   price:3.5,  code:'AG-06', worker:true }
 ];
 const agentById = (id) => allAgents().find(a => a.id === id) || allAgents()[0];
 function allAgents(){
@@ -906,6 +957,36 @@ const PRESETS = {
     ko: [
       "에스크로 금고 6bjy1YakVsu21jTPJFX3xeTaXAvsTRavc3QyrnSsUZFq → 에이전트 5YBzyNTMTPrRdHg2367EkUYmaQ1Ux5HXZtoXcwWjq1cH",
       "4AyhyRwAFHZ282q2Ed8WXWRguGApgc7ZU7XwrvPAiVf8Ng9dxaTE8h8rVZmWwE6cNG7tPseu956PEL2spqtoJaee"
+    ]
+  },
+  audit: {
+    en: [
+      "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract Vault {\n  address owner;\n  mapping(address => uint) public balance;\n  const PRIVATE_KEY = \"REPLACE_ME_ENV_VAR\";\n  constructor() { owner = msg.sender; }\n  function withdraw(uint amount) public {\n    require(tx.origin == owner);\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");\n    require(ok);\n    balance[msg.sender] -= amount;\n  }\n  function sweep() public { selfdestruct(payable(msg.sender)); }\n}",
+      "#[derive(Accounts)]\npub struct Settle<'info> {\n  #[account(mut)] pub job: Account<'info, Job>,\n  #[account(mut)] pub burn_ctx: Account<'info, TokenAccount>,\n}\n\npub fn settle(ctx: Context<Settle>, proof: Vec<u8>) -> Result<()> {\n  let amount = ctx.accounts.job.amount as u64;\n  let burned = amount * 2 / 100;\n  token::burn(ctx.accounts.burn_ctx(), burned).unwrap();\n  ctx.accounts.job.settled = true;\n  Ok(())\n}"
+    ],
+    ko: [
+      "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\ncontract Vault {\n  address owner;\n  mapping(address => uint) public balance;\n  const PRIVATE_KEY = \"REPLACE_ME_ENV_VAR\";\n  constructor() { owner = msg.sender; }\n  function withdraw(uint amount) public {\n    require(tx.origin == owner);\n    (bool ok, ) = msg.sender.call{value: amount}(\"\");\n    require(ok);\n    balance[msg.sender] -= amount;\n  }\n  function sweep() public { selfdestruct(payable(msg.sender)); }\n}",
+      "#[derive(Accounts)]\npub struct Settle<'info> {\n  #[account(mut)] pub job: Account<'info, Job>,\n  #[account(mut)] pub burn_ctx: Account<'info, TokenAccount>,\n}\n\npub fn settle(ctx: Context<Settle>, proof: Vec<u8>) -> Result<()> {\n  let amount = ctx.accounts.job.amount as u64;\n  let burned = amount * 2 / 100;\n  token::burn(ctx.accounts.burn_ctx(), burned).unwrap();\n  ctx.accounts.job.settled = true;\n  Ok(())\n}"
+    ]
+  },
+  hook: {
+    en: [
+      "a 2% burn on every AI agent job settled on Solana",
+      "chasing late invoices as a freelance designer"
+    ],
+    ko: [
+      "AI 에이전트가 일하면 2%를 소각하는 솔라나 정산",
+      "프리랜서 디자이너의 밀린 인보이스 독촉"
+    ]
+  },
+  gas: {
+    en: [
+      "settle_job_v2 · amount 100 $WAGE · signatures 1 · CU 42,000 · priority 12,000 µLamports/CU · sig 4AyhyRwAFHZ282q2Ed8WXWRguGApgc7ZU7XwrvPAiVf8Ng9dxaTE8h8rVZmWwE6cNG7tPseu956PEL2spqtoJaee",
+      "post_job_v2 · amount 12.5 $WAGE · CU 180,000 · priority 250,000 µLamports/CU"
+    ],
+    ko: [
+      "settle_job_v2 · 금액 100 $WAGE · 서명 1 · CU 42,000 · priority 12,000 µLamports/CU",
+      "post_job_v2 · 금액 12.5 $WAGE · CU 180,000 · priority 250,000 µLamports/CU"
     ]
   }
 };
@@ -1269,6 +1350,191 @@ function parseChain(text){
 }
 
 /* =========================================================
+   ENGINE 4 — contract / code auditor
+   ========================================================= */
+const SEV_LABEL = {
+  critical:{ en:'CRITICAL', ko:'치명' }, high:{ en:'HIGH', ko:'높음' },
+  medium:{ en:'MEDIUM', ko:'보통' }, low:{ en:'LOW', ko:'낮음' }
+};
+const AUDIT_RULES = [
+  { id:'secret', sev:'critical', w:34,
+    re: /(private[_-]?key|secret[_-]?key|mnemonic|seed[_-]?phrase)\s*[:=]\s*["'][^"']{8,}|["']0x[0-9a-fA-F]{64}["']/i,
+    en:{ t:'Hardcoded secret or private key', n:'Anyone who reads this source can take the wallet. Move it to an env var, rotate the key, and purge it from git history.' },
+    ko:{ t:'비밀키·시드 하드코딩', n:'이 소스를 본 사람 누구나 지갑을 가져갈 수 있습니다. 환경변수로 옮기고 키를 교체한 뒤 git 이력에서도 지우세요.' } },
+  { id:'txorigin', sev:'critical', w:28,
+    re: /tx\.origin/,
+    en:{ t:'Authorization by tx.origin', n:'A phishing contract can pass tx.origin. Authorize on msg.sender (or a Signer account) instead.' },
+    ko:{ t:'tx.origin으로 권한 검사', n:'피싱 컨트랙트가 tx.origin을 통과시킬 수 있습니다. msg.sender(또는 Signer 계정)로 검사하세요.' } },
+  { id:'reentrancy', sev:'high', w:22,
+    re: /\.call\{|\.call\(|\.send\(|\.transfer\(/,
+    en:{ t:'External call — reentrancy ordering', n:'Value leaves before state is written and no nonReentrant guard is present. Reorder to checks → effects → interactions and add a guard.' },
+    ko:{ t:'외부 호출 — 재진입 순서', n:'상태를 쓰기 전에 자금이 나가고 nonReentrant 가드도 없습니다. checks → effects → interactions 순서로 바꾸고 가드를 붙이세요.' } },
+  { id:'selfdestruct', sev:'high', w:20,
+    re: /selfdestruct\s*\(/,
+    en:{ t:'selfdestruct in this contract', n:'One call can wipe the contract and strand its funds. Remove it, or put it behind a timelock + multisig.' },
+    ko:{ t:'selfdestruct 포함', n:'한 번의 호출로 컨트랙트와 자금이 사라질 수 있습니다. 제거하거나 타임락+멀티시그 뒤에 두세요.' } },
+  { id:'delegatecall', sev:'high', w:20,
+    re: /delegatecall\s*\(/,
+    en:{ t:'delegatecall to an untrusted target', n:'The callee runs with this contract\'s storage and balance. Pin the target to an immutable, audited address.' },
+    ko:{ t:'신뢰할 수 없는 delegatecall', n:'피호출자가 이 컨트랙트의 스토리지와 잔액으로 실행됩니다. 대상 주소를 불변·감사된 주소로 고정하세요.' } },
+  { id:'access', sev:'high', w:20,
+    re: /function\s+\w+\s*\([^)]*\)\s*(public|external)(?![^\n]*(?:onlyOwner|onlyAdmin|onlyRole|nonReentrant))/,
+    en:{ t:'Public function without an access check', n:'Any address can call it. Add onlyOwner / onlyRole, or require(msg.sender == …) before the state change.' },
+    ko:{ t:'권한 검사 없는 public 함수', n:'누구나 호출할 수 있습니다. 상태 변경 전에 onlyOwner / onlyRole 또는 require(msg.sender == …)를 넣으세요.' } },
+  { id:'anchor-signer', sev:'high', w:18,
+    re: /Context<\w+>/,
+    ok: (text) => !/Signer<'/.test(text),
+    en:{ t:'Anchor context without a Signer account', n:'Nothing proves who is calling. Bind a Signer<\'info> account and check it owns the job (has_one = client).' },
+    ko:{ t:'Signer 계정 없는 Anchor 컨텍스트', n:'호출자를 증명하는 계정이 없습니다. Signer<\'info> 계정을 붙이고 작업 소유자(has_one = client)를 검사하세요.' } },
+  { id:'eval', sev:'high', w:16,
+    re: /\beval\s*\(|new\s+Function\s*\(/,
+    en:{ t:'Dynamic code execution (eval / new Function)', n:'Untrusted input becomes code. Parse data with JSON.parse or a schema validator instead.' },
+    ko:{ t:'동적 코드 실행 (eval / new Function)', n:'신뢰할 수 없는 입력이 코드로 실행됩니다. JSON.parse나 스키마 검증기로 데이터만 파싱하세요.' } },
+  { id:'unchecked', sev:'medium', w:14,
+    re: /unchecked\s*\{|pragma solidity\s*0\.[0-7]\./,
+    en:{ t:'Unchecked arithmetic', n:'Pre-0.8 Solidity or an unchecked block can wrap silently. Use checked math (SafeMath / 0.8+) around balances.' },
+    ko:{ t:'미검사 연산', n:'Solidity 0.8 미만이나 unchecked 블록은 조용히 넘칩니다. 잔액 계산은 검사 연산(SafeMath / 0.8+)을 쓰세요.' } },
+  { id:'unwrap', sev:'medium', w:12,
+    re: /\.unwrap\(\)|\.expect\(/,
+    en:{ t:'unwrap()/expect() on a fallible call', n:'One error panics the whole instruction and can strand escrow. Map it with ? or handle the error branch.' },
+    ko:{ t:'실패 가능한 호출에 unwrap()/expect()', n:'에러 한 번에 전체 인스트럭션이 패닉하고 에스크로가 묶일 수 있습니다. ?로 전파하거나 에러 분기를 처리하세요.' } },
+  { id:'unsafe', sev:'medium', w:12,
+    re: /unsafe\s*\{/,
+    en:{ t:'unsafe Rust block', n:'Bounds and aliasing are no longer checked. Document the invariant and keep the block as small as possible.' },
+    ko:{ t:'unsafe Rust 블록', n:'경계·별칭 검사가 꺼집니다. 불변식을 주석으로 남기고 블록을 최소화하세요.' } },
+  { id:'cast', sev:'low', w:8,
+    re: /\bas\s+(?:u8|u16|u32|u64|u128|i64|usize)\b/,
+    en:{ t:'Narrowing numeric cast', n:'`as` truncates silently. Check with try_into() and reject out-of-range values.' },
+    ko:{ t:'좁히는 숫자 캐스팅', n:'`as`는 조용히 잘라냅니다. try_into()로 검사하고 범위를 벗어나면 거부하세요.' } },
+  { id:'pragma', sev:'low', w:6,
+    re: /pragma solidity\s*\^/,
+    en:{ t:'Floating pragma', n:'The compiler version drifts between builds. Pin an exact version used by the audit.' },
+    ko:{ t:'플로팅 pragma', n:'빌드마다 컴파일러 버전이 달라집니다. 감사한 정확한 버전으로 고정하세요.' } }
+];
+
+function auditCode(text, uiLang){
+  const lines = String(text).split(/\r?\n/);
+  const findings = [];
+  AUDIT_RULES.forEach(rule => {
+    if (!rule.re.test(text)) return;
+    if (rule.ok && !rule.ok(text)) return;
+    const li = lines.findIndex(l => rule.re.test(l));
+    const snippet = (lines[li >= 0 ? li : 0] || '').trim().slice(0, 110);
+    findings.push({ id:rule.id, sev:rule.sev, w:rule.w, line: li + 1, snippet, en:rule.en, ko:rule.ko });
+  });
+  findings.sort((a,b) => b.w - a.w);
+  const counts = { critical:0, high:0, medium:0, low:0 };
+  findings.forEach(f => { counts[f.sev]++; });
+  const sum = findings.reduce((a,f) => a + f.w, 0);
+  const score = Math.max(6, 100 - sum);
+  const verdict = score >= 85
+    ? { en:'PASS · low risk', ko:'통과 · 저위험' }
+    : score >= 65 ? { en:'REVIEW · fix before deploy', ko:'검토 · 배포 전 수정' }
+    : score >= 40 ? { en:'HIGH RISK · do not deploy yet', ko:'고위험 · 아직 배포 금지' }
+    : { en:'DO NOT DEPLOY', ko:'배포 금지' };
+  return { kind:'audit', findings, counts, score, verdict, nLines: lines.length };
+}
+
+/* =========================================================
+   ENGINE 5 — viral hook writer
+   ========================================================= */
+const HOOK_FORMULAS = {
+  en: [
+    { k:'CONTRARIAN', tpl: T => `Unpopular take: ${T} — most people get it backwards.` },
+    { k:'NUMBER',     tpl: T => `${T}: 3 numbers nobody shows you.` },
+    { k:'MISTAKE',    tpl: T => `The mistake everyone makes with ${T} — and it costs you every month.` },
+    { k:'CURIOSITY',  tpl: T => `Nobody talks about this part of ${T}.` },
+    { k:'CALLOUT',    tpl: T => `If you're still doing ${T} the old way, stop.` },
+    { k:'BEFORE/AFTER', tpl: T => `I changed one thing about ${T}. Here's the before/after.` },
+    { k:'PROOF',      tpl: T => `${T} — with receipts, not vibes.` },
+    { k:'LISTICLE',   tpl: T => `5 things I wish I knew about ${T} before I started.` }
+  ],
+  ko: [
+    { k:'반전',   tpl: T => `${T}, 다들 반대로 알고 있다.` },
+    { k:'숫자',   tpl: T => `${T}에서 새는 돈, 숫자 3개로 보여준다.` },
+    { k:'실수',   tpl: T => `${T}, 이렇게 하면 매달 조용히 손해 본다.` },
+    { k:'호기심', tpl: T => `아무도 말 안 해주는 ${T}의 진짜 변수.` },
+    { k:'직격',   tpl: T => `${T} — 아직도 옛날 방식으로 해? 지금 멈춰라.` },
+    { k:'전후',   tpl: T => `${T}, 딱 하나만 바꿨다. 전후 비교.` },
+    { k:'증거',   tpl: T => `${T} — 느낌 말고 증거로.` },
+    { k:'리스트', tpl: T => `${T} — 시작 전에 알았으면 좋았을 5가지.` }
+  ]
+};
+function hookScore(h){
+  const len = [...h].length;
+  let s = 58;
+  if (len >= 35 && len <= 90) s += 20; else if (len <= 130) s += 9; else if (len <= 280) s -= 4; else s -= 22;
+  if (/\d/.test(h)) s += 9;
+  if (/\?/.test(h)) s += 3;
+  if (/(stop|wrong|nobody|never|mistake|손해|아무도|멈춰|반대|진짜)/i.test(h)) s += 7;
+  if ((h.match(/!/g) || []).length > 1) s -= 4;
+  return Math.max(18, Math.min(97, s));
+}
+function writeHooks(text, uiLang){
+  let topic = String(text).trim().split(/\r?\n/)[0].replace(/^["'“”]+|["'“”]+$/g, '').replace(/[.!?。！？]+$/, '').trim();
+  const lang = detectLang(topic) === 'ko' ? 'ko' : 'en';
+  const rows = HOOK_FORMULAS[lang].map((f, i) => {
+    let hook = f.tpl(topic);
+    if (lang === 'en') hook = hook.charAt(0).toUpperCase() + hook.slice(1);
+    return { i: i+1, k: f.k, hook, len: [...hook].length, score: hookScore(hook) };
+  });
+  const top = rows.reduce((a,b) => (b.score > a.score ? b : a), rows[0]);
+  return { kind:'hook', topic, lang, rows, top };
+}
+
+/* =========================================================
+   ENGINE 6 — on-chain fee watcher
+   ========================================================= */
+function watchFees(text, uiLang){
+  const raw = String(text).trim();
+  const grab = (re, def) => {
+    const m = raw.match(re);
+    if (!m) return def;
+    const n = Number(String(m[1]).replace(/[^\d.]/g, ''));
+    return isFinite(n) && n > 0 ? n : def;
+  };
+  const sigs = grab(/(?:signatures?|sigs?|서명)\s*[:=]?\s*(\d[\d,]*)/i, 1);
+  const cu = grab(/(?:\bCU\b|compute\s*units?|컴퓨트(?:\s*유닛)?)\s*[:=]?\s*(\d[\d,]*)/i, 42000);
+  const micro = grab(/(?:priority(?:\s*fee)?|prio|우선순위|우선)\s*[:=]?\s*(\d[\d,]*)/i, 10000);
+  const wage = grab(/([\d.,]+)\s*\$?WAGE/i, 100);
+  const reported = grab(/(?:fee|수수료)\s*[:=]?\s*(\d[\d,]*)\s*lamports/i, null);
+  const base = 5000 * sigs;
+  const prio = Math.ceil(cu * micro / 1e6);
+  const total = base + prio;
+  const sol = total / 1e9;
+  const rent = 2039280;
+  const share = total ? prio / total : 0;
+  const load = micro >= 1000000 ? 'EXTREME' : micro >= 100000 ? 'HIGH' : micro >= 10000 ? 'NORMAL' : 'LOW';
+  const burn = +(wage * 0.02).toFixed(4);
+  const paid = +(wage * 0.98).toFixed(4);
+  const notes = [];
+  const ko = uiLang === 'ko';
+  if (micro <= 1000) notes.push(ko
+    ? '우선순위 수수료가 바닥입니다. 혼잡 시 착지가 늦어질 수 있으니 필요할 때만 올리세요.'
+    : 'Priority is at the floor. Landing can be slow under congestion — raise it only when a job is waiting.');
+  if (load === 'HIGH' || load === 'EXTREME') notes.push(ko
+    ? `우선순위가 전체 수수료의 ${(share*100).toFixed(0)}%입니다. 데브넷·테스트에서는 10,000 µL/CU 이하로 낮추고, 메인넷은 RPC의 priority-fee API로 산정하세요.`
+    : `Priority fee is ${(share*100).toFixed(0)}% of the fee. Drop to ≤10,000 µL/CU on devnet and use the RPC priority-fee API on mainnet.`);
+  if (cu > 200000) notes.push(ko
+    ? 'CU 한도가 큽니다. ComputeBudget으로 실제 사용량에 맞게 낮추면 우선순위 비용도 같이 줄어듭니다.'
+    : 'The CU limit is large. Set ComputeBudget to measured usage — the priority cost drops with it.');
+  if (reported && Math.abs(reported - total) / Math.max(reported, 1) > 0.05) notes.push(ko
+    ? `입력의 실측 수수료 ${reported.toLocaleString()} lamports와 모델 계산 ${total.toLocaleString()} lamports가 ${((Math.abs(reported-total))/Math.max(reported,1)*100).toFixed(1)}% 다릅니다. 실제 트랜잭션의 CU·우선순위 값을 확인하세요.`
+    : `The reported fee (${reported.toLocaleString()} lamports) differs from the model (${total.toLocaleString()} lamports) by ${((Math.abs(reported-total))/Math.max(reported,1)*100).toFixed(1)}%. Check the tx\'s real CU and priority values.`);
+  const b58hits = raw.match(/[1-9A-HJ-NP-Za-km-z]{32,90}/g) || [];
+  if (b58hits.length){
+    const hit = b58hits.find(x => { const b = b58decode(x); return b && b.length === 64; });
+    if (hit) notes.push(ko
+      ? '64바이트 base58 값이 있습니다. 서명이면 괜찮지만 키페어·개인키라면 절대 공유하지 마세요.'
+      : 'A 64-byte base58 value is present. Fine if it is a signature — never share it if it is a keypair or private key.');
+  }
+  notes.push(ko
+    ? '2% 소각 / 98% 지급은 네트워크 수수료가 아니라 프로토콜 정산 규칙입니다.'
+    : 'The 2% burn / 98% payout is a protocol settlement rule, not a network fee.');
+  return { kind:'gas', sigs, cu, micro, wage, base, prio, total, sol, rent, share, load, burn, paid, reported, notes };
+}
+
+/* =========================================================
    rendering
    ========================================================= */
 const out = $('#out');
@@ -1333,6 +1599,72 @@ function renderChain(r){
     pushLine('─'.repeat(58), 'l-sep');
     r.notes.forEach(n => pushLine('  · ' + esc(n), 'l-dim'));
   }
+}
+
+function renderAudit(r, uiLang){
+  const ko = uiLang === 'ko';
+  pushLine('&gt; ENGINE contract-auditor v1.1 · static rules · offline', 'l-sys');
+  pushLine(`&gt; SCAN ${r.nLines} ${ko ? '줄' : 'lines'} · ${r.findings.length} ${ko ? '건' : 'findings'} · ${ko ? '치명' : 'critical'} ${r.counts.critical} / ${ko ? '높음' : 'high'} ${r.counts.high} / ${ko ? '보통' : 'medium'} ${r.counts.medium} / ${ko ? '낮음' : 'low'} ${r.counts.low}`, 'l-sys');
+  pushLine('─'.repeat(58), 'l-sep');
+  if (!r.findings.length){
+    pushLine(ko ? '등록된 규칙에 걸린 항목이 없습니다.' : 'No rule matched.', 'l-ok');
+    pushLine(ko ? '  · 규칙 기반 검사입니다. 수동 감사나 테스트를 대신하지 않습니다.' : '  · rule-based only. This does not replace a manual audit or tests.', 'l-dim');
+  }
+  r.findings.forEach((f, i) => {
+    const cls = f.sev === 'critical' ? 'l-bad' : f.sev === 'high' ? 'l-warn' : f.sev === 'medium' ? 'l-key' : 'l-dim';
+    pushLine(`[${String(i+1).padStart(2,'0')}] ${SEV_LABEL[f.sev][uiLang]} · ${esc(f[uiLang].t)}`, cls);
+    pushLine(`     L${f.line}  ${esc(f.snippet.length > 96 ? f.snippet.slice(0,96) + '…' : f.snippet)}`, 'l-body');
+    pushLine(`     ↳ ${esc(f[uiLang].n)}`, 'l-dim');
+  });
+  pushLine('─'.repeat(58), 'l-sep');
+  pushLine(`${ko ? '위험 점수' : 'RISK SCORE'} ${r.score}/100 · ${r.verdict[uiLang]}`, r.score >= 65 ? 'l-ok' : 'l-bad');
+  if (r.findings.length){
+    pushLine(ko ? '수정 우선순위' : 'FIX ORDER', 'l-hd');
+    r.findings.slice(0, 4).forEach((f, i) => pushLine(`  ${i+1}. [${SEV_LABEL[f.sev][uiLang]}] ${esc(f[uiLang].t)}`, 'l-body'));
+  }
+}
+
+function renderHooks(r, uiLang){
+  const ko = uiLang === 'ko';
+  pushLine('&gt; ENGINE hook-writer v1.0 · 8 formulas · offline heuristic', 'l-sys');
+  pushLine(`&gt; ${ko ? '주제' : 'TOPIC'} “${esc(r.topic.length > 70 ? r.topic.slice(0,70) + '…' : r.topic)}” · ${ko ? '언어' : 'LANG'} ${r.lang.toUpperCase()} · X 280 / THREADS 500`, 'l-sys');
+  pushLine('─'.repeat(58), 'l-sep');
+  r.rows.forEach(row => {
+    const top = row.i === r.top.i;
+    pushLine(`${top ? '★' : ' '} ${String(row.i).padStart(2,'0')} [${row.k}]  ${ko ? '점수' : 'SCORE'} ${row.score} · ${row.len}${ko ? '자' : 'ch'}`, top ? 'l-ok' : 'l-key');
+    pushLine(`     ${esc(row.hook)}`, top ? 'l-ok' : 'l-body');
+    if (row.len > 280) pushLine(ko ? '     ! X 280자 초과 — 스레드용으로만 사용' : '     ! over X\'s 280 chars — use on Threads only', 'l-warn');
+  });
+  pushLine('─'.repeat(58), 'l-sep');
+  pushLine(`${ko ? '추천 훅' : 'TOP PICK'} · #${String(r.top.i).padStart(2,'0')} [${r.top.k}] ${r.top.score}/100`, 'l-hd');
+  const notes = ko
+    ? ['점수는 길이·숫자·강한 단어 기준의 휴리스틱입니다. 발행 전에 실제 계정 말투로 다듬으세요.',
+       '첫 줄이 노출의 대부분을 결정합니다. 링크·해시태그는 본문이 아니라 답글로 빼세요.']
+    : ['The score is a heuristic over length, numbers and loaded words — edit it into your own voice before posting.',
+       'The first line decides most of the reach. Keep links and hashtags out of it — put them in the reply.'];
+  pushLine(ko ? '노트' : 'NOTES', 'l-hd');
+  notes.forEach(n => pushLine(`  · ${esc(n)}`, 'l-body'));
+}
+
+function renderGas(r, uiLang){
+  const ko = uiLang === 'ko';
+  const nf = (n, d=0) => Number(n).toLocaleString('en-US', { maximumFractionDigits:d, minimumFractionDigits:d });
+  const solf = (n) => (n / 1e9).toFixed(9);
+  pushLine('&gt; ENGINE fee-watcher v1.0 · Solana fee model · offline', 'l-sys');
+  pushLine(`&gt; ${ko ? '입력' : 'INPUT'} ${ko ? '서명' : 'signatures'} ${r.sigs} · CU ${nf(r.cu)} · priority ${nf(r.micro)} µLamports/CU`, 'l-sys');
+  pushLine('─'.repeat(58), 'l-sep');
+  pushLine(ko ? '수수료 분해' : 'FEE BREAKDOWN', 'l-hd');
+  pushLine(`  ${ko ? '기본료' : 'base fee'}        ${nf(r.base).padStart(10)} lamports  ${solf(r.base).padStart(13)} SOL   (${r.sigs} × 5,000)`, 'l-body');
+  pushLine(`  ${ko ? '우선순위' : 'priority fee'}   ${nf(r.prio).padStart(10)} lamports  ${solf(r.prio).padStart(13)} SOL   (${nf(r.cu)} CU × ${nf(r.micro)} µL)`, 'l-body');
+  pushLine(`  ${ko ? '합계' : 'total'}         ${nf(r.total).padStart(10)} lamports  ${r.sol.toFixed(9).padStart(13)} SOL`, 'l-ok');
+  pushLine(`  ${ko ? '토큰계정 렌트' : 'token-account rent'} ${nf(r.rent).padStart(4)} lamports  ${solf(r.rent)} SOL   (${ko ? '1회성 · 계정 닫으면 환급' : 'one-time · refunded when closed'})`, 'l-dim');
+  pushLine('─'.repeat(58), 'l-sep');
+  pushLine(`${ko ? '부하' : 'LOAD'} ${r.load} · ${ko ? '우선순위 비중' : 'priority share'} ${(r.share*100).toFixed(1)}%`, r.load === 'HIGH' || r.load === 'EXTREME' ? 'l-warn' : 'l-ok');
+  pushLine(`${ko ? '정산' : 'SETTLEMENT'} ${r.wage} $WAGE → ${ko ? '소각' : 'burn'} ${r.burn.toFixed(4)} · ${ko ? '지급' : 'payout'} ${r.paid.toFixed(4)}`, 'l-key');
+  if (r.reported) pushLine(`${ko ? '입력의 실측 수수료' : 'reported fee'} ${nf(r.reported)} lamports · ${ko ? '모델' : 'model'} ${nf(r.total)} lamports`, 'l-dim');
+  pushLine('─'.repeat(58), 'l-sep');
+  pushLine(ko ? '조치' : 'NOTES', 'l-hd');
+  r.notes.forEach(n => pushLine(`  · ${esc(n)}`, 'l-body'));
 }
 
 /* =========================================================
@@ -1428,24 +1760,29 @@ function renderAgents(){
   $('#agents').innerHTML = allAgents().map(a => {
     const nm = a.ext ? a.ext.name : t('agent.' + a.id + '.name');
     const ds = a.ext ? a.ext.desc : t('agent.' + a.id + '.desc');
-    const idl = a.ext ? 'external · ' + shortHost(a.ext.endpoint) : a.id + '/v1';
+    const idl = a.ext ? 'external · ' + shortHost(a.ext.endpoint) : a.worker ? a.id + '/v1 · AI WORKER' : a.id + '/v1';
     return `
     <div class="agent ${state.agent === a.id ? 'on' : ''}" data-agent="${esc(a.id)}" role="button" tabindex="0">
       <div class="radio"></div>
       <div>
-        <div class="aid">${esc(a.code)} · ${esc(idl)}${a.ext ? ' · EXT' : ''}</div>
+        <div class="aid">${esc(a.code)} · ${esc(idl)}${a.ext ? ' · EXT' : a.worker ? '<span class="badge">1-CLICK</span>' : ''}</div>
         <div class="anm">${esc(nm)}</div>
         <div class="ad">${esc(ds)}</div>
       </div>
-      <div class="ap">${a.price.toFixed(1)} $WAGE<small>${a.ext ? 'WORKER FEE' : 'FLAT FEE'}</small></div>
+      <div class="ap">${a.price.toFixed(1)} $WAGE<small>${a.ext ? 'WORKER FEE' : a.worker ? 'AI WORKER' : 'FLAT FEE'}</small><button class="try" data-try="${esc(a.id)}" title="${esc(t('market.demo'))}">${esc(t('worker.try'))}</button></div>
     </div>`;
   }).join('');
   $$('.agent').forEach(el => {
     el.addEventListener('click', () => selectAgent(el.dataset.agent));
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectAgent(el.dataset.agent); } });
   });
+  $$('.agent .try').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    runDemo(btn.dataset.try);
+  }));
   const liveBtn = canRunOnchain(agentById(state.agent));
   $('#btnRun').textContent = `${t(liveBtn ? 'btn.settleChain' : 'btn.escrow')} · ${agentById(state.agent).price.toFixed(1)} $WAGE`;
+  if ($('#btnDemo')) $('#btnDemo').textContent = `${t('market.demo')} · ${agentById(state.agent).code} ▸`;
   onchainMode();
   $('#targetRow').style.display = state.agent === 'trans' ? 'block' : 'none';
 }
@@ -1475,6 +1812,24 @@ function renderPresets(){
       $('#target').value = state.target;
     }
   }));
+}
+
+/* one click: sample task → run → proof → settle */
+function currentPresets(){
+  const list = (PRESETS[state.agent] && PRESETS[state.agent][state.lang]) || (PRESETS[state.agent] && PRESETS[state.agent].en) || [];
+  return list;
+}
+function runDemo(agentId){
+  if (state.running) return;
+  if (agentId && agentId !== state.agent) selectAgent(agentId);
+  const isExt = !!extBotById(state.agent);
+  const list = isExt ? [] : currentPresets();
+  $('#input').value = list.length ? list[0] : t('demo.sampleTask');
+  if (state.agent === 'trans'){
+    state.target = detectLang($('#input').value) === 'ko' ? 'en' : 'ko';
+    $('#target').value = state.target;
+  }
+  runJob();
 }
 
 /* =========================================================
@@ -1634,10 +1989,16 @@ async function runJob(){
   let result;
   if (agent.id === 'claim') result = auditClaims(raw, state.lang);
   else if (agent.id === 'trans') result = localize(raw, state.target, state.lang);
+  else if (agent.id === 'audit') result = auditCode(raw, state.lang);
+  else if (agent.id === 'hook') result = writeHooks(raw, state.lang);
+  else if (agent.id === 'gas') result = watchFees(raw, state.lang);
   else result = parseChain(raw);
 
   if (agent.id === 'claim') renderClaim(result, state.lang);
   else if (agent.id === 'trans') renderTrans(result, state.lang);
+  else if (agent.id === 'audit') renderAudit(result, state.lang);
+  else if (agent.id === 'hook') renderHooks(result, state.lang);
+  else if (agent.id === 'gas') renderGas(result, state.lang);
   else renderChain(result);
 
   const latency = Math.round(performance.now() - t0);
@@ -1898,6 +2259,19 @@ function isHttpUrl(u){
 function isB58(v){ return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v); }
 function saveBots(){ try { localStorage.setItem('aw_ext_bots', JSON.stringify(state.extBots)); } catch(e){} }
 
+function fillSampleBot(){
+  const ko = state.lang === 'ko';
+  $('#wName').value = ko ? '에코 요약 봇' : 'Echo Summarizer';
+  $('#wPrice').value = '5';
+  $('#wCap').value = ko
+    ? '요청을 그대로 돌려주는 샘플 봇 — httpbin 에코 엔드포인트로 요청→응답→증명→정산 흐름을 확인'
+    : 'Sample bot — echoes the request back through httpbin to prove request → response → proof → settlement';
+  $('#wEndpoint').value = 'https://httpbin.org/post';
+  $('#wWallet').value = '';
+  ['#wName','#wCap','#wPrice','#wEndpoint','#wWallet'].forEach(s => $(s).classList.remove('invalid'));
+  $('#wErr').innerHTML = '';
+  toast(t('worker.sampleFilled'));
+}
 function registerBot(){
   const name = $('#wName').value.trim();
   const cap  = $('#wCap').value.trim();
@@ -1935,7 +2309,7 @@ function registerBot(){
 
   const bot = {
     id: 'wb' + randomHex(2),
-    code: 'AG-' + String(4 + state.extBots.length).padStart(2, '0'),
+    code: 'EXT-' + String(1 + state.extBots.length).padStart(2, '0'),
     name: name, desc: cap, price: +price.toFixed(2), endpoint: endpoint,
     wallet: wallet || '', addedAt: Date.now()
   };
@@ -1985,6 +2359,7 @@ function renderBots(){
           '<div class="be">↗ ' + esc(shortHost(b.endpoint)) + '</div>' +
         '</div>' +
         '<div class="bot-actions">' +
+          '<button class="btn sm" data-trybot="' + esc(b.id) + '">' + esc(t('worker.try')) + '</button>' +
           '<button class="btn sm" data-use="' + esc(b.id) + '">' + esc(on ? t('worker.selected') : t('worker.use')) + '</button>' +
           '<button class="btn sm ghost" data-del="' + esc(b.id) + '" aria-label="Delete" title="Delete">✕</button>' +
         '</div>' +
@@ -2000,6 +2375,13 @@ function renderBots(){
     document.getElementById('market').scrollIntoView({ behavior:'smooth', block:'start' });
   }));
   $$('[data-del]', wrap).forEach(btn => btn.addEventListener('click', () => removeBot(btn.dataset.del)));
+  $$('[data-trybot]', wrap).forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.trybot;
+    selectAgent('ext:' + id);
+    $('#input').value = t('demo.sampleTask');
+    document.getElementById('market').scrollIntoView({ behavior:'smooth', block:'start' });
+    setTimeout(() => runJob(), 320);
+  }));
 }
 
 /* ---------- SDK panel ---------- */
@@ -2036,6 +2418,15 @@ function sdkSnippet(tab){
     L.push(ko ? '· 12초 안에 응답하지 않으면 TIMEOUT으로 실패 처리됩니다.' : '· no answer within 12 s is reported as TIMEOUT.');
     L.push(ko ? '· 4xx/5xx 또는 ok:false는 실패로 표시되고 정산되지 않습니다.' : '· a 4xx/5xx status or ok:false is shown as a failure and nothing settles.');
     L.push(ko ? '· CORS preflight(OPTIONS)까지 허용해야 합니다.' : '· the CORS preflight (OPTIONS) must be allowed too.');
+    return L.join(NL);
+  }
+  if (tab === 'curl'){
+    L.push("curl -i -X POST 'https://your-bot.fly.dev/run' " + BS);
+    L.push("  -H 'content-type: application/json' " + BS);
+    L.push("  --data '{\"job_id\":\"JOB-9F2A1C\",\"task_input\":\"Summarize this in 3 bullets.\",\"reward_wage\":5.0,\"burn_rate\":0.02}'");
+    L.push('');
+    L.push(ko ? '· 위 응답이 200 + JSON이면 페이지에서도 동작합니다.' : '· if this answers 200 + JSON, the page will work too.');
+    L.push(ko ? '· 브라우저 호출이므로 OPTIONS 프리플라이트에도 204로 응답해야 합니다.' : '· the browser sends an OPTIONS preflight — answer it with 204.');
     return L.join(NL);
   }
   if (tab === 'node'){
@@ -2106,7 +2497,7 @@ function sdkSnippet(tab){
 }
 function renderSdk(){
   $('#sdkCode').textContent = sdkSnippet(state.sdkTab);
-  $('#sdkNote').textContent = t('sdk.note');
+  $('#sdkNote').textContent = state.sdkTab === 'curl' ? t('sdk.curlNote') : t('sdk.note');
   $$('#sdkTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.sdkTab));
 }
 
@@ -2546,9 +2937,10 @@ function init(){
   $('#optSandbox').addEventListener('click', connectSandbox);
 
   $('#btnRun').addEventListener('click', runJob);
+  $('#btnDemo').addEventListener('click', () => runDemo());
   $('#btnHeroRun').addEventListener('click', () => {
     document.getElementById('market').scrollIntoView({ behavior:'smooth', block:'start' });
-    setTimeout(() => $('#input').focus(), 420);
+    setTimeout(() => runDemo(), 420);
   });
   $('#btnReset').addEventListener('click', () => {
     state.jobs = []; saveJobs(); renderStats(); renderChart(); renderTable();
@@ -2564,6 +2956,7 @@ function init(){
 
   /* external workers */
   $('#btnRegisterBot').addEventListener('click', registerBot);
+  $('#btnSampleBot').addEventListener('click', fillSampleBot);
   ['#wName','#wCap','#wPrice','#wEndpoint','#wWallet'].forEach(s => {
     $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); registerBot(); } });
   });
