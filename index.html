@@ -2920,6 +2920,12 @@ function applyLang(){
 }
 
 function init(){
+  // migrate external bots registered before the EXT- code scheme (AG-04+ would collide with the built-in AI workers)
+  let recoded = false;
+  state.extBots.forEach((b, i) => {
+    if (!/^EXT-/.test(b.code || '')) { b.code = 'EXT-' + String(i + 1).padStart(2, '0'); recoded = true; }
+  });
+  if (recoded) saveBots();
   applyLang();
 
   $$('.lang button').forEach(b => b.addEventListener('click', () => {
