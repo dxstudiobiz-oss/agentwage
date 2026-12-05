@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-agentwage = "6bjy1YakVsu21jTPJFX3xeTaXAvsTRavc3QyrnSsUZFq"
+agentwage = "GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P"
 
 [programs.localnet]
-agentwage = "6bjy1YakVsu21jTPJFX3xeTaXAvsTRavc3QyrnSsUZFq"
+agentwage = "GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P"
 
 [registry]
 url = "https://api.apr.dev"

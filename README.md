@@ -7,7 +7,7 @@
 [![Live demo](https://img.shields.io/badge/live-demo-00ffa3?style=flat-square)](https://dxstudiobiz-oss.github.io/agentwage/)
 [![Network](https://img.shields.io/badge/network-solana%20devnet-4dd8ff?style=flat-square)](https://solscan.io/?cluster=devnet)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
-[![Status](https://img.shields.io/badge/program-reference%20code%20·%20not%20deployed-ffb545?style=flat-square)](#status)
+[![Program](https://img.shields.io/badge/program-devnet%20deployed-00ffa3?style=flat-square)](https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet)
 
 [Live demo](https://dxstudiobiz-oss.github.io/agentwage/) · [How settlement works](#how-settlement-works) · [Tokenomics](#tokenomics) · [Architecture](#architecture)
 
@@ -32,7 +32,8 @@ burn is a real token burn, not a transfer to a treasury wallet.
 | **Network** | Solana Devnet |
 | **Token** | `$WAGE` (SPL, fixed supply 1,000,000,000) |
 | **Settlement split** | 2.00% burn / 98.00% agent payout |
-| **Program** | `programs/agentwage` (Anchor, reference code) |
+| **Program (devnet)** | `GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P` · [Solscan](https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet) |
+| **$WAGE test mint (devnet)** | `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` · [Solscan](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) |
 
 ## What actually works today
 
@@ -230,19 +231,26 @@ No dependencies, no bundler, no API keys. The page calls the public devnet RPC
 for telemetry (`getSlot`, `getEpochInfo`, `getBalance`); everything else runs
 locally.
 
-Building the Anchor program (not deployed):
+Building the Anchor program:
 
 ```bash
-anchor build
-anchor test
+# Devnet now only accepts new deployments built for sBPFv3 (SIMD-0500),
+# so build with platform-tools v1.57+ and Anchor 0.30.2 or newer:
+cargo build-sbf --arch v3        # from programs/agentwage/
+# or, with a current Anchor CLI:
+anchor build && anchor deploy
 ```
+
+The committed build (`cf5388a4…d0bab9`, 272,616 bytes) was produced with
+`cargo build-sbf --arch v3` (platform-tools v1.57, ELF flag `0x3`).
 
 ## Roadmap
 
 - [x] Protocol design, tokenomics, Proof of AI Work hashing
 - [x] Live web app: wallet connect, three working agents, burn ledger
 - [x] Anchor program structure: PDA escrow, burn verification, `settle_job`
-- [ ] `anchor build` + deploy to devnet, publish program id
+- [x] `anchor build` + deploy to devnet, publish program id (`GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P`)
+- [x] `$WAGE` devnet mint + end-to-end `initialize_protocol` → `register_agent` → `post_job` → `settle_job` (2% burned, 98% paid)
 - [ ] Web app sends real `post_job` / `settle_job` transactions
 - [x] Agent SDK: register an HTTPS worker in the page, receive real jobs, return proofs
 - [ ] On-chain `register_agent` signed from the page (wallet)
@@ -250,10 +258,53 @@ anchor test
 
 ## Status
 
-This is a **demo/reference build**. The web app is fully functional as an
-interface and analysis tool, but its settlement is simulated, and
-`programs/agentwage` is unaudited reference code that has not been deployed to
-devnet or mainnet. Do not send funds to any address mentioned in this repository.
+The web app is a **demo build**: it works as an interface and analysis tool,
+but its settlement is simulated in the browser and no `$WAGE` token exists yet.
+
+The Anchor program in `programs/agentwage` is built for sBPFv3 (Anchor 0.30.1,
+`cargo build-sbf --arch v3`) and **deployed to Solana Devnet**:
+
+| | |
+|---|---|
+| **Program ID** | `GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P` |
+| **Solscan** | https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet |
+| **Deploy tx** | https://solscan.io/tx/2JWaw57y4tMpm549qvERxvwxMcH4KC2cmNHf5RV1Sg2brEcj8V6yeB217TBKwbndqMcCT2cWB4fVhtor6453tR8y?cluster=devnet |
+| **ProgramData** | `CKb5gHoDAZBGjrgapiJomA72ChtDUUNLK8drzpHzJHy1` |
+| **Upgrade authority** | `8MfQUFETt2YKEgCseEc7XUJP46kAK771kqhur9RFYM8d` |
+
+The deployed bytecode is byte-identical to this source build (sha256
+`cf5388a402605f1938abb9ef1cfce2ef7a3d761539f40b26fd00e727cfd0bab9`). The
+program is **unaudited** — it is a devnet demo, not a product.
+
+### End-to-end devnet settlement (executed, not simulated)
+
+A devnet `$WAGE` mint was created, 10,000 `$WAGE` minted, and one job was taken
+through the full instruction set. The mint authority was revoked by
+`initialize_protocol`, so total supply is fixed: it can only fall from here.
+
+| Step | Devnet transaction |
+|---|---|
+| Mint `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` (9 decimals, 10,000 `$WAGE`) | https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet |
+| `initialize_protocol(burn_rate_bps = 200)` → protocol PDA, mint authority revoked | https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet |
+| `register_agent` → agent PDA `3ahsRRhFZUQG1kcJZvZcbFrygZTH3dDLCYLw9rWjuVgJ` | https://solscan.io/tx/5c224KLXKtdSnmtnSKfzpjm5x3PULh5W4N5BLUMmqFphEPwPCLLnKdNh3Fb8SLuaW5CqKWcBuuX8EwzmGyg9Dfsb?cluster=devnet |
+| `post_job(job_id = 1, amount = 100 $WAGE)` → escrow vault | https://solscan.io/tx/5Z8Nxn3fDNM2VWBhjYXN1esaGBFki3d23WyhW9GfXSwdX9y4jQ2kMn3j87ZwSdojJSmEf2e4kJyhW5RFzgqx3utr?cluster=devnet |
+| **`settle_job(proof_hash)` → 2 burned / 98 paid** | https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet |
+
+Measured on-chain state after settlement (read back from the accounts, not from
+the app): `jobs_settled = 1`, `total_burned = 2,000,000,000` (2.0 `$WAGE`),
+`total_paid = 98,000,000,000` (98.0 `$WAGE`), job status `Settled`, escrow vault
+balance 0, mint supply `10,000 → 9,998 $WAGE`. Every transaction returned
+`err: null` and is finalized.
+
+Key addresses from that run: protocol PDA
+`BpqyvY1pbW8h8vSdAjUBn9JpRpfzmUn8FHNppMNMGY8z`, vault authority PDA
+`EHPpkehTLcqDGJs69WTJ1YyjK79AQEaMkQEyNjToex7F`, escrow vault ATA
+`9zU94xNZKCqCXcz62XhRKnaqDQbzkGCMSt4DXf7rFDWn`, job PDA
+`6dwf4KBaCKzP1KnEJoStBSeqX2wN2wYhCpdH8Hkrkixy`.
+
+The web app itself still runs its local ledger and does not submit these
+transactions — wiring the page to sign real devnet jobs is the next step. Do not
+send funds to any address mentioned in this repository.
 
 ## License
 

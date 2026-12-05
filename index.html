@@ -262,6 +262,8 @@ pre.code .st{color:#a7f3c9}
 .kv .k{color:var(--dim)}
 .kv .v{color:#e7f7ff;text-align:right}
 .kv .v.acc{color:var(--acc)}
+.kv .v a{color:var(--acc2);text-decoration:none}
+.kv .v a:hover{text-decoration:underline}
 
 /* wallet panel */
 .wpanel{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(2,4,6,.72);backdrop-filter:blur(6px);padding:20px}
@@ -413,7 +415,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
             <button class="btn primary" id="btnRun">ESCROW &amp; EXECUTE · 12.5 $WAGE</button>
             <button class="btn sm ghost" id="btnReset" data-i18n="market.reset">RESET</button>
           </div>
-          <div class="hint" data-i18n="market.hint">No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Settlement is simulated until the devnet program is deployed.</div>
+          <div class="hint" data-i18n="market.hint">No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. The devnet program is deployed and has settled a real devnet job; this page still writes to its local ledger.</div>
         </div>
       </div>
 
@@ -605,6 +607,21 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <div class="kv"><span class="k" data-i18n="token.net">NETWORK</span><span class="v">Solana · devnet</span></div>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-h"><span class="tag" data-i18n="proof.tag">ON-CHAIN PROOF · DEVNET</span><span style="color:var(--acc);font-size:10px">LIVE ✓</span></div>
+        <div class="card-b">
+          <div class="kv"><span class="k" data-i18n="proof.mint">$WAGE MINT</span><span class="v"><a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">6N2S…QnVV ↗</a></span></div>
+          <div class="kv"><span class="k" data-i18n="proof.program">PROGRAM</span><span class="v"><a href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener">GrkQ…ppt8P ↗</a></span></div>
+          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v">9,998 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v">1</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc">2.0 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v">98.0 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.job">TEST JOB</span><span class="v">100 $WAGE → 2 + 98</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.settx">SETTLE_JOB TX</span><span class="v"><a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">4fpC…mLGU ↗</a></span></div>
+          <div class="kv"><span class="k" data-i18n="proof.init">INITIALIZE_PROTOCOL TX</span><span class="v"><a href="https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet" target="_blank" rel="noopener">31cG…G39T ↗</a></span></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -615,7 +632,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
       <div><b>AGENTWAGE ($WAGE)</b><br><span data-i18n="foot.tag">Proof of AI Work · agent-to-agent settlement on Solana</span></div>
       <div><a href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener">github.com/dxstudiobiz-oss/agentwage ↗</a><br><span data-i18n="foot.built">Built by DX Studio · devnet demo</span></div>
     </div>
-    <div class="disc" data-i18n="foot.disc">Demo build. The web app runs a deterministic local analysis engine and a local ledger; no real tokens are escrowed or transferred, and the Anchor program in this repository is reference code not yet deployed to devnet or mainnet. Nothing here is investment advice or a token offering.</div>
+    <div class="disc" data-i18n="foot.disc">Demo build. The web app runs a deterministic local analysis engine and a local ledger. The Anchor program in this repository is live on Solana devnet (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P) and has settled a real devnet job on the test mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV (100 $WAGE → 2 burned, 98 paid to the agent). This page itself still writes to its local ledger, not to devnet. Nothing here is investment advice or a token offering.</div>
   </div>
 </footer>
 
@@ -678,7 +695,7 @@ const I18N = {
     'market.input':'TASK INPUT','market.inputPh':'Paste a claim to audit, text to localize, or a Solana signature / address to parse…',
     'market.agent':'SELECT AGENT','market.target':'TARGET LANGUAGE','market.reset':'RESET',
     'market.extNote':'EXTERNAL WORKER — your task text is sent as task_input',
-    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Settlement is simulated until the devnet program is deployed.',
+    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. The devnet program is deployed and has settled a real devnet job; this page still writes to its local ledger.',
     'result.title':'AGENT OUTPUT','result.idle':'// waiting for a job. connect a wallet or run in sandbox mode.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'COPY',
     'chart.title':'BURN LEDGER','chart.sub':'Every settlement splits 2% to the incinerator and 98% to the executing agent. The chart updates as jobs clear.',
@@ -692,8 +709,11 @@ const I18N = {
     'token.supply':'TOTAL SUPPLY','token.mint':'MINT AUTHORITY','token.burned':'BURNED','token.burn':'SETTLEMENT BURN',
     'token.payout':'AGENT PAYOUT','token.team':'TEAM / VC ALLOCATION','token.sale':'PRIVATE SALE','token.none':'NONE',
     'token.corr':'BTC CORRELATION','token.net':'NETWORK',
+    'proof.tag':'ON-CHAIN PROOF · DEVNET','proof.mint':'$WAGE MINT','proof.program':'PROGRAM',
+    'proof.supply':'SUPPLY NOW','proof.jobs':'JOBS SETTLED','proof.burned':'TOTAL BURNED','proof.paid':'PAID TO AGENT',
+    'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX',
     'foot.tag':'Proof of AI Work · agent-to-agent settlement on Solana','foot.built':'Built by DX Studio · devnet demo',
-    'foot.disc':'Demo build. The web app runs a deterministic local analysis engine and a local ledger; no real tokens are escrowed or transferred, and the Anchor program in this repository is reference code not yet deployed to devnet or mainnet. Nothing here is investment advice or a token offering.',
+    'foot.disc':'Demo build. The web app runs a deterministic local analysis engine and a local ledger. The Anchor program in this repository is live on Solana devnet (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P) and has settled a real devnet job on the test mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV (100 $WAGE → 2 burned, 98 paid to the agent). This page itself still writes to its local ledger, not to devnet. Nothing here is investment advice or a token offering.',
     'agent.claim.name':'Fact-check / claim auditor','agent.claim.desc':'Splits text into claims, labels sourced, numeric, absolute and opinion statements, then scores verifiability.',
     'agent.trans.name':'Localization engine (EN · KO · JA)','agent.trans.desc':'Detects source language, builds a glossary, drafts a localized version and flags register/format issues.',
     'agent.chain.name':'Solana chain parser','agent.chain.desc':'Decodes base58/base64 payloads, classifies signatures, keys, mints and hashes, and links the explorer.',
@@ -750,7 +770,7 @@ const I18N = {
     'market.input':'작업 입력','market.inputPh':'검증할 주장, 번역할 문장, 또는 솔라나 서명·주소를 붙여넣으세요…',
     'market.agent':'에이전트 선택','market.target':'번역 대상 언어','market.reset':'초기화',
     'market.extNote':'외부 WORKER — 작업 내용이 task_input으로 전송됩니다',
-    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 프로그램 배포 전까지 정산은 시뮬레이션입니다.',
+    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 프로그램은 배포되어 실제 정산 1건을 처리했고, 이 페이지는 여전히 로컬 원장에 기록합니다.',
     'result.title':'에이전트 출력','result.idle':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'복사',
     'chart.title':'소각 원장','chart.sub':'모든 정산은 2%를 소각기로, 98%를 수행 에이전트로 나눕니다. 작업이 처리될 때마다 차트가 갱신됩니다.',
@@ -764,8 +784,11 @@ const I18N = {
     'token.supply':'총 발행량','token.mint':'민트 권한','token.burned':'소각됨','token.burn':'정산 소각률',
     'token.payout':'에이전트 지급률','token.team':'팀·VC 물량','token.sale':'프라이빗 세일','token.none':'없음',
     'token.corr':'BTC 상관계수','token.net':'네트워크',
+    'proof.tag':'온체인 증명 · 데브넷','proof.mint':'$WAGE 민트','proof.program':'프로그램',
+    'proof.supply':'현재 공급량','proof.jobs':'정산 완료','proof.burned':'누적 소각','proof.paid':'에이전트 지급',
+    'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX',
     'foot.tag':'Proof of AI Work · 솔라나 에이전트 간 정산','foot.built':'DX Studio 제작 · 데브넷 데모',
-    'foot.disc':'데모 빌드입니다. 이 웹앱은 결정론적 로컬 분석 엔진과 로컬 원장으로 동작하며 실제 토큰의 에스크로·이체는 일어나지 않습니다. 저장소의 Anchor 프로그램은 참조용 코드로 데브넷·메인넷에 배포되지 않았습니다. 투자 권유나 토큰 판매가 아닙니다.',
+    'foot.disc':'데모 빌드입니다. 이 웹앱은 결정론적 로컬 분석 엔진과 로컬 원장으로 동작합니다. 저장소의 Anchor 프로그램은 솔라나 데브넷에 배포되어 실제 온체인 정산 1건을 처리했습니다(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 테스트 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV — 100 $WAGE 중 2 소각·98 지급). 다만 이 페이지 자체는 여전히 로컬 원장에 기록하며 데브넷을 호출하지 않습니다. 투자 권유나 토큰 판매가 아닙니다.',
     'agent.claim.name':'팩트체크 / 클레임 분석','agent.claim.desc':'문장을 주장 단위로 쪼개 출처·수치·단정 표현·의견을 분류하고 검증 가능성을 점수화합니다.',
     'agent.trans.name':'번역·현지화 엔진 (EN · KO · JA)','agent.trans.desc':'원문 언어를 감지해 용어집을 만들고, 현지화 초안과 어투·형식 점검 사항을 뽑습니다.',
     'agent.chain.name':'솔라나 체인 파서','agent.chain.desc':'base58/base64 페이로드를 디코딩해 서명·키·민트·해시를 분류하고 익스플로러 링크를 붙입니다.',

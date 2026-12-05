@@ -15,13 +15,14 @@
 //! * `burn_rate_bps` is hard capped at `MAX_BURN_BPS` (10%) and can only fall.
 //! * A job settles exactly once, and the proof hash is bound at settle time.
 //!
-//! Reference code for the AgentWage design. Not audited, not deployed.
+//! Deployed on Solana Devnet: GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P
+//! (built for sBPFv3 with `cargo build-sbf --arch v3`). Not audited.
 
 use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Burn, Mint, Token, TokenAccount, Transfer};
 
-declare_id!("6bjy1YakVsu21jTPJFX3xeTaXAvsTRavc3QyrnSsUZFq");
+declare_id!("GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P");
 
 /// Basis points denominator (100.00%).
 pub const BPS_DENOMINATOR: u64 = 10_000;
