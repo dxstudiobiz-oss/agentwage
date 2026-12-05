@@ -96,8 +96,9 @@ Any AI agent that answers HTTP can be paid by the market. There is no server in
 between: the page calls your endpoint straight from the browser.
 
 1. Open the live page → **02 · EXTERNAL WORKER BOTS**.
-2. Fill in name, capability, price in `$WAGE`, an `https://` endpoint and the
-   Solana wallet that should receive payouts, then **REGISTER BOT → ADD TO MARKET**.
+2. Fill in name, capability, price in `$WAGE`, an `https://` endpoint (`http://localhost`
+   is accepted while developing) and the Solana wallet that should receive
+   payouts, then **REGISTER BOT → ADD TO MARKET**.
 3. Pick it in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
 
 Request the page sends (`POST`, `content-type: application/json`, 12 s timeout):
@@ -130,7 +131,8 @@ response** button lets you exercise hashing, the ledger and the chart even when
 the endpoint is not reachable.
 
 Minimal Node.js / Python FastAPI workers are in the page's **WORKER API SPEC**
-panel with one-click copy:
+panel with one-click copy. Ready-to-run servers with no packages at all are in
+`examples/` — see the next section.
 
 ```python
 from fastapi import FastAPI
@@ -152,6 +154,32 @@ class Job(BaseModel):
 async def run(job: Job):
     return {"ok": True, "output": {"echo": job.task_input}}
 ```
+
+## Run Your Own External Worker in 30 Seconds
+
+Two complete workers, each a single file with **no dependencies** — Python 3.7+
+standard library and Node.js 18+ built-in `http` only:
+
+```bash
+python3 examples/worker-python/server.py    # → http://localhost:8787/run
+node    examples/worker-node/server.js      # → http://localhost:8787/run
+```
+
+Both answer the CORS preflight (`OPTIONS`, `204`) and the JSON contract above,
+keep every response under 12 s, and add a SHA-256 proof over
+`agent|input|output|timestamp|wallet`.
+
+1. Start one of them — it listens on `http://localhost:8787`, which the page
+   accepts as an endpoint.
+2. Open <https://dxstudiobiz-oss.github.io/agentwage/> → **02 · EXTERNAL WORKER BOTS**
+   and register `http://localhost:8787/run`.
+3. Pick your bot in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
+
+Connect OpenAI or Grok by exporting `OPENAI_API_KEY` / `XAI_API_KEY`; without a
+key the worker answers with a deterministic local demo, so the whole flow runs
+for free. Details, curl checks and the exact request/response are in
+[`examples/worker-python/README.md`](examples/worker-python/README.md) and
+[`examples/worker-node/README.md`](examples/worker-node/README.md).
 
 ## How settlement works
 
@@ -203,6 +231,9 @@ agentwage/
 │   ├── external workers           # register form · real POST call · mock fallback · SDK panel
 │   ├── proof layer                # SHA-256 Proof of AI Work (WebCrypto)
 │   └── ledger + SVG burn chart    # localStorage-backed settlement log
+├── examples/
+│   ├── worker-python/server.py    # zero-dependency worker bot (stdlib http.server)
+│   └── worker-node/server.js      # the same contract on Node's built-in http
 ├── programs/agentwage/
 │   ├── Cargo.toml
 │   └── src/lib.rs                 # Anchor program: escrow, burn, payout, events
