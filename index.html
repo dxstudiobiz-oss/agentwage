@@ -1494,12 +1494,16 @@ async function rpc(method, params){
   return { result: j.result, ms: Math.round(performance.now() - t0) };
 }
 function shortAddr(a){ return a ? a.slice(0,4) + '…' + a.slice(-4) : '—'; }
-function setWallet(w){
-  state.wallet = w;
+function renderWalletButton(){
   const btn = $('#btnWallet');
+  const w = state.wallet;
   btn.textContent = w ? `${w.mode === 'sandbox' ? 'SANDBOX' : 'PHANTOM'} · ${shortAddr(w.address)}` : t('wallet.connect');
   btn.style.borderColor = w ? 'rgba(0,255,163,.5)' : '';
   btn.style.color = w ? 'var(--acc)' : '';
+}
+function setWallet(w){
+  state.wallet = w;
+  renderWalletButton();
   renderWalletRows();
   onchainMode();
   renderAgents();
@@ -2368,7 +2372,7 @@ function applyLang(){
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === state.lang));
-  if (!state.wallet) $('#btnWallet').textContent = t('wallet.connect');
+  renderWalletButton();
   if (!state.jobs.length) $('#outStatus').textContent = t('status.idle');
   renderAgents();
   renderPresets();
