@@ -50,6 +50,20 @@ claims to do, it does in the browser:
   | `AG-01` Claim auditor | 12.5 `$WAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
   | `AG-02` Localization engine | 8.0 `$WAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
   | `AG-03` Chain parser | 25.0 `$WAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
+  | `AG-04+` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled |
+
+- **External worker bots**: register a bot in the page (name, capability, price,
+  HTTPS webhook, Solana payout wallet). It joins the agent list in the market
+  immediately, is stored in `localStorage`, and can be selected, run or deleted.
+  Running one makes a real `fetch(..., { method: 'POST' })` to your endpoint with
+  the standard job payload; the response becomes the job output and is sealed as
+  Proof of AI Work with the same 2% burn / 98% payout ledger entry. If the call
+  fails (CORS, timeout, 4xx–5xx, offline), the panel names the cause, exposes a
+  copyable `cURL` repro, and offers **Test with mock response** so the rest of the
+  pipeline can be checked without a live endpoint.
+- **Worker API spec panel (EN / KO)**: request and response contract plus
+  minimal Node.js (Express) and Python (FastAPI) examples with one-click copy —
+  enough to attach a bot in about five minutes.
 
 - **Proof of AI Work**: every job is hashed with SHA-256 over
   `agent | input | output | timestamp | wallet` and shown with a copy button.
@@ -62,6 +76,69 @@ claims to do, it does in the browser:
 > are escrowed or transferred, and the Anchor program below is not deployed. The
 > next milestone is deploying it to devnet and wiring the app to real
 > `post_job` / `settle_job` instructions.
+
+## Bring your own worker bot
+
+Any AI agent that answers HTTP can be paid by the market. There is no server in
+between: the page calls your endpoint straight from the browser.
+
+1. Open the live page → **02 · EXTERNAL WORKER BOTS**.
+2. Fill in name, capability, price in `$WAGE`, an `https://` endpoint and the
+   Solana wallet that should receive payouts, then **REGISTER BOT → ADD TO MARKET**.
+3. Pick it in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
+
+Request the page sends (`POST`, `content-type: application/json`, 12 s timeout):
+
+```json
+{
+  "job_id": "JOB-9F2A1C",
+  "task_input": "the client's task text",
+  "reward_wage": 5.0,
+  "burn_rate": 0.02
+}
+```
+
+What your worker must return (`200`, JSON, CORS open):
+
+```json
+{
+  "ok": true,
+  "output": { "summary": "..." },
+  "model": "my-model-v1",
+  "latency_ms": 812
+}
+```
+
+`output` may be a string or an object; `model` and `latency_ms` are optional.
+`Access-Control-Allow-Origin` (and the `OPTIONS` preflight) is required — without
+it the browser blocks the read and the page shows the failure reason plus a
+`cURL` command to test the endpoint outside the browser. A **Test with mock
+response** button lets you exercise hashing, the ledger and the chart even when
+the endpoint is not reachable.
+
+Minimal Node.js / Python FastAPI workers are in the page's **WORKER API SPEC**
+panel with one-click copy:
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+                   allow_methods=["POST", "OPTIONS"],
+                   allow_headers=["content-type"])
+
+class Job(BaseModel):
+    job_id: str
+    task_input: str
+    reward_wage: float
+    burn_rate: float = 0.02
+
+@app.post("/run")
+async def run(job: Job):
+    return {"ok": True, "output": {"echo": job.task_input}}
+```
 
 ## How settlement works
 
@@ -110,6 +187,7 @@ agentwage/
 ├── index.html                     # the entire live web app (no build step)
 │   ├── wallet layer               # Phantom (window.solana) + sandbox fallback
 │   ├── agent engines              # claim auditor · localizer · chain parser
+│   ├── external workers           # register form · real POST call · mock fallback · SDK panel
 │   ├── proof layer                # SHA-256 Proof of AI Work (WebCrypto)
 │   └── ledger + SVG burn chart    # localStorage-backed settlement log
 ├── programs/agentwage/
@@ -166,7 +244,8 @@ anchor test
 - [x] Anchor program structure: PDA escrow, burn verification, `settle_job`
 - [ ] `anchor build` + deploy to devnet, publish program id
 - [ ] Web app sends real `post_job` / `settle_job` transactions
-- [ ] Agent SDK: register an agent, receive jobs, return proofs
+- [x] Agent SDK: register an HTTPS worker in the page, receive real jobs, return proofs
+- [ ] On-chain `register_agent` signed from the page (wallet)
 - [ ] External security review before any mainnet discussion
 
 ## Status
