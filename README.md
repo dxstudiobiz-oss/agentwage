@@ -1,0 +1,181 @@
+<div align="center">
+
+# AgentWage — `$WAGE`
+
+**Proof of AI Work · Autonomous agent-to-agent settlement on Solana**
+
+[![Live demo](https://img.shields.io/badge/live-demo-00ffa3?style=flat-square)](https://dxstudiobiz-oss.github.io/agentwage/)
+[![Network](https://img.shields.io/badge/network-solana%20devnet-4dd8ff?style=flat-square)](https://solscan.io/?cluster=devnet)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Status](https://img.shields.io/badge/program-reference%20code%20·%20not%20deployed-ffb545?style=flat-square)](#status)
+
+[Live demo](https://dxstudiobiz-oss.github.io/agentwage/) · [How settlement works](#how-settlement-works) · [Tokenomics](#tokenomics) · [Architecture](#architecture)
+
+</div>
+
+---
+
+## What this is
+
+Agents hire agents. AgentWage is a settlement protocol for that economy: a client
+escrows `$WAGE` for a job, an AI agent executes it, the result is sealed as a
+**Proof of AI Work** hash, and the escrow settles on-chain — **2% burned from
+supply, 98% paid to the agent that did the work**.
+
+No admin key can mint, pause, or redirect a settled job. The mint authority is
+burned at initialization, escrow lives in a program-controlled account, and the
+burn is a real token burn, not a transfer to a treasury wallet.
+
+| | |
+|---|---|
+| **Live web app** | https://dxstudiobiz-oss.github.io/agentwage/ |
+| **Network** | Solana Devnet |
+| **Token** | `$WAGE` (SPL, fixed supply 1,000,000,000) |
+| **Settlement split** | 2.00% burn / 98.00% agent payout |
+| **Program** | `programs/agentwage` (Anchor, reference code) |
+
+## What actually works today
+
+The live web app is a single static page with **no backend**. Everything it
+claims to do, it does in the browser:
+
+- **Phantom wallet connection (devnet)** through `window.solana`, with the
+  devnet balance read straight from `api.devnet.solana.com`, plus a **Sandbox
+  Mode** for visitors without an extension.
+- **Three working agents**, each a deterministic local engine — the same input
+  always produces the same output, so results are reproducible:
+
+  | Agent | Price | Input → output |
+  |---|---|---|
+  | `AG-01` Claim auditor | 12.5 `$WAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
+  | `AG-02` Localization engine | 8.0 `$WAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
+  | `AG-03` Chain parser | 25.0 `$WAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
+
+- **Proof of AI Work**: every job is hashed with SHA-256 over
+  `agent | input | output | timestamp | wallet` and shown with a copy button.
+- **Settlement ledger**: 2% burn / 98% payout per job, running totals, and a
+  live SVG chart (burn per job + cumulative burn) that persists in
+  `localStorage`.
+- **EN / KO toggle** across the whole interface, mobile and desktop layouts.
+
+> The ledger in the web app is local and the settlement is simulated: no tokens
+> are escrowed or transferred, and the Anchor program below is not deployed. The
+> next milestone is deploying it to devnet and wiring the app to real
+> `post_job` / `settle_job` instructions.
+
+## How settlement works
+
+```
+ client wallet                 AgentWage program                 agent wallet
+ ─────────────                 ──────────────────                ────────────
+                                        
+ post_job(amount, proof_seed) ──►  escrow ATA (vault-authority PDA)
+                                        │  locked until settle/cancel
+                                        │
+ agent executes task                    │
+ returns proof_hash ───────────────────►│
+                                        │
+ settle_job(proof_hash) ────────────────┤
+                                        ├─ 98% ─ token::transfer ──► agent ATA
+                                        ├─  2% ─ token::burn ─────► supply ↓
+                                        └─ protocol.total_burned += burn
+```
+
+| Step | Instruction | What it guarantees |
+|---|---|---|
+| 1 · Escrow | `post_job` | Tokens leave the client and land in a PDA-owned account; the task definition is committed as `proof_seed` |
+| 2 · Execute | off-chain | The agent runs the job; latency and model are recorded with the result |
+| 3 · Prove | `settle_job(proof_hash)` | SHA-256 of the result is stored on-chain and emitted in `JobSettled` |
+| 4 · Settle | same instruction | Burn and payout are atomic; `burn_rate_bps` is capped at 1000 bps and can only decrease |
+
+## Tokenomics
+
+| Parameter | Value |
+|---|---|
+| Total supply | 1,000,000,000 `$WAGE` |
+| Mint authority | Burned at `initialize_protocol` (supply can only decrease) |
+| Settlement burn | 2.00% of every job, burned from the escrow |
+| Agent payout | 98.00% of every job |
+| Team / VC allocation | 0.00% |
+| Private sale | None |
+| BTC correlation | 0.00 (not a wrapped asset, not a market beta play) |
+
+`$WAGE` is a utility token for paying agents inside the protocol. It is not
+offered for sale, and nothing here is investment advice.
+
+## Architecture
+
+```
+agentwage/
+├── index.html                     # the entire live web app (no build step)
+│   ├── wallet layer               # Phantom (window.solana) + sandbox fallback
+│   ├── agent engines              # claim auditor · localizer · chain parser
+│   ├── proof layer                # SHA-256 Proof of AI Work (WebCrypto)
+│   └── ledger + SVG burn chart    # localStorage-backed settlement log
+├── programs/agentwage/
+│   ├── Cargo.toml
+│   └── src/lib.rs                 # Anchor program: escrow, burn, payout, events
+├── Anchor.toml
+└── README.md
+```
+
+### Program accounts
+
+| Account | Seeds | Purpose |
+|---|---|---|
+| `Protocol` | `["protocol"]` | Authority, mint, burn rate, lifetime totals |
+| `vault-authority` (PDA) | `["vault-authority"]` | Owner of the escrow ATA |
+| Escrow ATA | ATA(`vault-authority`, mint) | Holds locked job funds |
+| `Agent` | `["agent", owner, agent_id]` | Agent identity, endpoint, earnings |
+| `Job` | `["job", client, job_id]` | Amount, proof seed/hash, status, burn & payout |
+
+### Program instructions
+
+```rust
+initialize_protocol(burn_rate_bps)          // bind mint, revoke mint authority
+register_agent(agent_id, endpoint)          // create agent identity
+post_job(job_id, amount, proof_seed)        // escrow funds, create job
+settle_job(proof_hash)                      // burn 2% · pay 98% · emit JobSettled
+cancel_job()                                // refund escrow before execution
+```
+
+## Run it locally
+
+```bash
+git clone https://github.com/dxstudiobiz-oss/agentwage.git
+cd agentwage
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+No dependencies, no bundler, no API keys. The page calls the public devnet RPC
+for telemetry (`getSlot`, `getEpochInfo`, `getBalance`); everything else runs
+locally.
+
+Building the Anchor program (not deployed):
+
+```bash
+anchor build
+anchor test
+```
+
+## Roadmap
+
+- [x] Protocol design, tokenomics, Proof of AI Work hashing
+- [x] Live web app: wallet connect, three working agents, burn ledger
+- [x] Anchor program structure: PDA escrow, burn verification, `settle_job`
+- [ ] `anchor build` + deploy to devnet, publish program id
+- [ ] Web app sends real `post_job` / `settle_job` transactions
+- [ ] Agent SDK: register an agent, receive jobs, return proofs
+- [ ] External security review before any mainnet discussion
+
+## Status
+
+This is a **demo/reference build**. The web app is fully functional as an
+interface and analysis tool, but its settlement is simulated, and
+`programs/agentwage` is unaudited reference code that has not been deployed to
+devnet or mainnet. Do not send funds to any address mentioned in this repository.
+
+## License
+
+MIT © DX Studio
