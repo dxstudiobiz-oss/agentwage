@@ -46,10 +46,11 @@ claims to do, it does in the browser:
   extension.
 - **Real on-chain settlement from the page**: with Phantom on devnet holding
   `$WAGE`, a job run builds the Anchor instructions in the browser
-  (`register_agent` on first use → `post_job` → `settle_job`), pre-flights them
-  with `simulateTransaction`, has Phantom sign them, confirms them on devnet and
-  prints the Solscan link for each transaction. Without a wallet, devnet SOL or
-  `$WAGE`, the same run falls back to the local sandbox and says so.
+  (`register_agent_v2` on first use → `post_job_v2` → `settle_job_v2`),
+  pre-flights them with `simulateTransaction`, has Phantom sign them, confirms
+  them on devnet and prints the Solscan link for each transaction. Without a
+  wallet, devnet SOL or `$WAGE`, the same run falls back to the local sandbox
+  and says so.
 - **Live protocol telemetry**: the hero counters and the on-chain proof card are
   decoded from the Protocol PDA and the `$WAGE` mint on every page load —
   `jobs_settled`, `total_burned`, `total_paid` and current supply are the real
@@ -77,13 +78,15 @@ claims to do, it does in the browser:
 
   With Phantom connected and enough devnet `$WAGE` + SOL, a successful worker run
   settles on-chain too: the bot is registered under its own agent PDA
-  (`agent_id = WAGE-EXT-<bot id>`), `post_job` escrows the bot's fee, and
-  `settle_job` binds the worker's proof hash and pays out 98%. The worker is
-  always called **before** any transaction is sent, so an offline bot can never
-  leave escrow locked; without a wallet or balance, the same run settles in the
-  local ledger and says so. The payer/payout account is the connected wallet —
-  the program makes the running wallet the agent's owner, so the payout wallet
-  field is informational in this devnet build.
+  (`agent_id = WAGE-EXT-<bot id>`, seeds `agent_v2`) with its **own payout
+  wallet**, `post_job_v2` escrows the bot's fee, and `settle_job_v2` binds the
+  worker's proof hash and pays 98% into that wallet's `$WAGE` account — the
+  program rejects any other destination on-chain. The worker is always called
+  **before** any transaction is sent, so an offline bot can never leave escrow
+  locked; without a wallet or balance, the same run settles in the local ledger
+  and says so. If the payout wallet has no `$WAGE` ATA yet, the page creates it in
+  the same settlement transaction (rent paid by the connected wallet). Empty
+  payout field = the connected wallet, which is also bound on-chain.
 - **Worker API spec panel (EN / KO)**: request and response contract plus
   minimal Node.js (Express) and Python (FastAPI) examples with one-click copy —
   enough to attach a bot in about five minutes.
@@ -98,8 +101,9 @@ claims to do, it does in the browser:
 > The session ledger (running totals and chart) is local to the browser. Settlement
 > itself is real: with a Phantom wallet on devnet that holds `$WAGE`, any job — the
 > built-in agents or your own external worker bot — signs and confirms
-> `register_agent` → `post_job` → `settle_job` on the deployed program; without a
-> wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and says so.
+> `register_agent_v2` → `post_job_v2` → `settle_job_v2` on the deployed program;
+> without a wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and
+> says so.
 
 ## Bring your own worker bot
 
@@ -109,7 +113,9 @@ between: the page calls your endpoint straight from the browser.
 1. Open the live page → **02 · EXTERNAL WORKER BOTS**.
 2. Fill in name, capability, price in `$WAGE`, an `https://` endpoint (`http://localhost`
    is accepted while developing) and the Solana wallet that should receive
-   payouts, then **REGISTER BOT → ADD TO MARKET**.
+   payouts, then **REGISTER BOT → ADD TO MARKET**. The payout wallet is not
+   cosmetic: it is written into the bot's on-chain agent account
+   (`register_agent_v2`) and `settle_job_v2` can pay 98% nowhere else.
 3. Pick it in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
 
 Request the page sends (`POST`, `content-type: application/json`, 12 s timeout):
@@ -195,27 +201,33 @@ for free. Details, curl checks and the exact request/response are in
 ## How settlement works
 
 ```
- client wallet                 AgentWage program                 agent wallet
- ─────────────                 ──────────────────                ────────────
+ client wallet                 AgentWage program              payout wallet (bot owner)
+ ─────────────                 ──────────────────             ────────────────────────
                                         
- post_job(amount, proof_seed) ──►  escrow ATA (vault-authority PDA)
+ post_job_v2(amount, proof_seed) ─►  escrow ATA (vault-authority PDA)
                                         │  locked until settle/cancel
                                         │
  agent executes task                    │
  returns proof_hash ───────────────────►│
                                         │
- settle_job(proof_hash) ────────────────┤
-                                        ├─ 98% ─ token::transfer ──► agent ATA
+ settle_job_v2(proof_hash) ─────────────┤
+                                        ├─ 98% ─ token::transfer ──► ATA owned by
+                                        │                            agent.payout_wallet
                                         ├─  2% ─ token::burn ─────► supply ↓
                                         └─ protocol.total_burned += burn
 ```
 
+`owner` and `payer` are separate roles. The **owner** key controls the agent and
+can rotate its payout wallet; the **payout wallet** receives the 98%. They may be
+the same address (the default) or two different wallets — a bot run on a keeper
+key can still pay the person who owns it.
+
 | Step | Instruction | What it guarantees |
 |---|---|---|
-| 1 · Escrow | `post_job` | Tokens leave the client and land in a PDA-owned account; the task definition is committed as `proof_seed` |
+| 1 · Escrow | `post_job_v2` | Tokens leave the client and land in a PDA-owned account; the task definition is committed as `proof_seed` |
 | 2 · Execute | off-chain | The agent runs the job; latency and model are recorded with the result |
-| 3 · Prove | `settle_job(proof_hash)` | SHA-256 of the result is stored on-chain and emitted in `JobSettled` |
-| 4 · Settle | same instruction | Burn and payout are atomic; `burn_rate_bps` is capped at 1000 bps and can only decrease |
+| 3 · Prove | `settle_job_v2(proof_hash)` | SHA-256 of the result is stored on-chain and emitted in `JobSettled` |
+| 4 · Settle | same instruction | Burn and payout are atomic; `payout_token.owner` must equal `agent.payout_wallet`; `burn_rate_bps` is capped at 1000 bps and can only decrease |
 
 ## Tokenomics
 
@@ -259,17 +271,28 @@ agentwage/
 | `Protocol` | `["protocol"]` | Authority, mint, burn rate, lifetime totals |
 | `vault-authority` (PDA) | `["vault-authority"]` | Owner of the escrow ATA |
 | Escrow ATA | ATA(`vault-authority`, mint) | Holds locked job funds |
-| `Agent` | `["agent", owner, agent_id]` | Agent identity, endpoint, earnings |
-| `Job` | `["job", client, job_id]` | Amount, proof seed/hash, status, burn & payout |
+| `Agent` | `["agent", owner, agent_id]` | v1 agent identity, endpoint, earnings |
+| `Job` | `["job", client, job_id]` | v1 job: amount, proof seed/hash, status, burn & payout |
+| `AgentV2` | `["agent_v2", owner, agent_id]` | v2 identity: `owner`, **`payout_wallet`**, endpoint, earnings |
+| `JobV2` (same `Job` layout) | `["job_v2", client, job_id]` | v2 job, settled by `settle_job_v2` |
+
+v1 accounts stay readable and untouched; v2 uses separate seeds so the layouts
+never collide on an existing devnet account.
 
 ### Program instructions
 
 ```rust
-initialize_protocol(burn_rate_bps)          // bind mint, revoke mint authority
-register_agent(agent_id, endpoint)          // create agent identity
-post_job(job_id, amount, proof_seed)        // escrow funds, create job
-settle_job(proof_hash)                      // burn 2% · pay 98% · emit JobSettled
-cancel_job()                                // refund escrow before execution
+initialize_protocol(burn_rate_bps)                  // bind mint, revoke mint authority
+register_agent(agent_id, endpoint)                  // v1 agent identity
+post_job(job_id, amount, proof_seed)                // v1 escrow
+settle_job(proof_hash)                              // v1: burn 2% · pay 98% to agent.owner
+cancel_job()                                        // v1 refund
+
+register_agent_v2(agent_id, endpoint, payout_wallet) // v2: owner ≠ payout wallet
+set_payout_wallet(payout_wallet)                     // owner rotates the payout wallet
+post_job_v2(job_id, amount, proof_seed)              // v2 escrow
+settle_job_v2(proof_hash)                            // v2: 98% only to agent.payout_wallet
+cancel_job_v2()                                      // v2 refund
 ```
 
 ## Run it locally
@@ -295,8 +318,9 @@ cargo build-sbf --arch v3        # from programs/agentwage/
 anchor build && anchor deploy
 ```
 
-The committed build (`cf5388a4…d0bab9`, 272,616 bytes) was produced with
-`cargo build-sbf --arch v3` (platform-tools v1.57, ELF flag `0x3`).
+The committed build (`abf7e23c…a0442af`, 341,904 bytes) was produced with
+`cargo build-sbf --arch v3` (platform-tools v1.57, ELF flag `0x3`) and is the
+byte-identical bytecode running on devnet.
 
 ## Roadmap
 
@@ -308,6 +332,8 @@ The committed build (`cf5388a4…d0bab9`, 272,616 bytes) was produced with
 - [x] Web app sends real `post_job` / `settle_job` transactions (Phantom devnet, `@solana/web3.js`)
 - [x] Agent SDK: register an HTTPS worker in the page, receive real jobs, return proofs
 - [x] On-chain `register_agent` signed from the page (wallet)
+- [x] `owner ≠ payer`: `payout_wallet` bound on-chain, 98% enforced to that wallet (`register_agent_v2` / `settle_job_v2`)
+- [x] Two-wallet devnet settlement measured on-chain (+9.8 / −0.2 `$WAGE`)
 - [ ] External security review before any mainnet discussion
 
 ## Status
@@ -324,12 +350,14 @@ The Anchor program in `programs/agentwage` is built for sBPFv3 (Anchor 0.30.1,
 | **Program ID** | `GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P` |
 | **Solscan** | https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet |
 | **Deploy tx** | https://solscan.io/tx/2JWaw57y4tMpm549qvERxvwxMcH4KC2cmNHf5RV1Sg2brEcj8V6yeB217TBKwbndqMcCT2cWB4fVhtor6453tR8y?cluster=devnet |
+| **Upgrade tx (owner ≠ payer build, 341,904 B)** | https://solscan.io/tx/5YmByktdJSShuacGBheo8UCGmDSyKbnGGbjDQ4KNgLz2shsBZrbAujpgyf17TwHxJutAR48Z2F1F7bNbr2ab6QeZ?cluster=devnet |
 | **ProgramData** | `CKb5gHoDAZBGjrgapiJomA72ChtDUUNLK8drzpHzJHy1` |
 | **Upgrade authority** | `8MfQUFETt2YKEgCseEc7XUJP46kAK771kqhur9RFYM8d` |
 
 The deployed bytecode is byte-identical to this source build (sha256
-`cf5388a402605f1938abb9ef1cfce2ef7a3d761539f40b26fd00e727cfd0bab9`). The
-program is **unaudited** — it is a devnet demo, not a product.
+`abf7e23c8bdefea788be540d72a3470a55fd06e024e06674de206faa7a0442af`, upgraded
+in slot 529661002). The program is **unaudited** — it is a devnet demo, not a
+product.
 
 ### End-to-end devnet settlement (executed, not simulated)
 
@@ -357,9 +385,35 @@ Key addresses from that run: protocol PDA
 `9zU94xNZKCqCXcz62XhRKnaqDQbzkGCMSt4DXf7rFDWn`, job PDA
 `6dwf4KBaCKzP1KnEJoStBSeqX2wN2wYhCpdH8Hkrkixy`.
 
-The web app itself still runs its local ledger and does not submit these
-transactions — wiring the page to sign real devnet jobs is the next step. Do not
-send funds to any address mentioned in this repository.
+The web app itself signs and submits these transactions from the browser; the
+table above is the same program exercised by hand first. Do not send funds to any
+address mentioned in this repository.
+
+### Two-wallet settlement with `payout_wallet` (executed on devnet)
+
+A second wallet was created and registered as the payout wallet of an agent whose
+owner is the client wallet. One 10 `$WAGE` job was then escrowed and settled:
+`settle_job_v2` paid the worker wallet and burned the fee in one instruction.
+
+| Role | Address |
+|---|---|
+| Client / payer / agent owner | `8MfQUFETt2YKEgCseEc7XUJP46kAK771kqhur9RFYM8d` |
+| Worker / `payout_wallet` | `75xSELxmywzRacchEY5UoTmFn3e4HRiGY3DfAW4C5Ey9` |
+| Agent PDA (`agent_v2`) | `BnWC2kDhTtGmLPmncAXaZvmCAAwLu9xMbZDvLL28BHLb` |
+
+| Step | Devnet transaction |
+|---|---|
+| `register_agent_v2(payout_wallet = worker)` | https://solscan.io/tx/4nYtxVqCpqjKFQTX4BHYCtmJejx3mwKZRAuNyckfquDbJkUb8CpwtdPWKmDNkFSHvphnYDNW4w7Hm8H5jAwFq9sv?cluster=devnet |
+| `post_job_v2(10 $WAGE)` → escrow vault | https://solscan.io/tx/31pYAWTEnjkyhSJFDux1rrozBSzf681mq5dCKuMznBWwaZd9FKammAv1qU17EgacPAYqjioU6DAsy3fDjyqFfo4K?cluster=devnet |
+| **`settle_job_v2` → 9.8 to worker, 0.2 burned** | https://solscan.io/tx/2F6WMB9yPmHAz4jUXuMGFxyYJ6o2bf26yinRy2ucfat1MjjWxDTsacetcZgXBntnzvVLyKPaoGp1ExUmxaqJ3mfR?cluster=devnet |
+| `cancel_job_v2` refund check (separate 1 `$WAGE` job) | https://solscan.io/tx/K6SVaC8ZmLX6DVw5JrzBTFZ8run1ngnQzPXwXsW9ur85NzmM6WTX2pF32Lk2KYnutj46twnANpX3Vg6Gs3uXaYq?cluster=devnet |
+
+Measured by re-reading the accounts after settlement: worker `$WAGE` ATA
+`0 → 9.8` (+9.8 exactly), mint supply `9,997.2 → 9,997.0` (−0.2 burned), escrow
+vault `0`, job `status = Settled`, `burned = 0.2`, `paid = 9.8`. A settlement
+simulation that pointed the payout at a token account **not** owned by
+`payout_wallet` was rejected on-chain with
+`PayoutWalletMismatch (6008)` and moved nothing.
 
 ## License
 

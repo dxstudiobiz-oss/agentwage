@@ -261,6 +261,8 @@ pre.code{margin:0;padding:16px;overflow:auto;font-size:11px;line-height:1.7;colo
 pre.code .kw{color:#ff8fb0}
 pre.code .fn{color:#7ee7ff}
 pre.code .cm{color:#4c6b7d;font-style:italic}
+pre.code .at{color:#ffd479}
+pre.code .ty{color:#9af0b0}
 pre.code .st{color:#a7f3c9}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(19,36,48,.8);font-size:11.5px}
 .kv:last-child{border-bottom:0}
@@ -483,11 +485,12 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <input id="wCap" maxlength="120" autocomplete="off" placeholder="Summarizes long reports into 5 bullet points" data-i18n-ph="worker.capPh">
           <label class="lbl" for="wEndpoint" data-i18n="worker.endpoint">WEBHOOK ENDPOINT · https</label>
           <input id="wEndpoint" autocomplete="off" spellcheck="false" placeholder="https://your-bot.fly.dev/run">
-          <label class="lbl" for="wWallet" data-i18n="worker.wallet">SOLANA PAYOUT WALLET</label>
+          <label class="lbl" for="wWallet" data-i18n="worker.wallet">SOLANA PAYOUT WALLET · BOUND ON-CHAIN</label>
           <input id="wWallet" autocomplete="off" spellcheck="false" placeholder="5YBzyNTMTPrRdHg2367EkUYmaQ1Ux5HXZtoXcwWjq1cH">
+          <div class="hint" id="wWalletHint" data-i18n="worker.walletHint">Leave empty to be paid to the connected wallet. A different address is bound to your agent on-chain (register_agent_v2) and settle_job_v2 can pay 98% nowhere else.</div>
           <div class="err" id="wErr" role="alert"></div>
           <button class="btn primary" id="btnRegisterBot" style="width:100%;margin-top:14px" data-i18n="worker.register">REGISTER BOT → ADD TO MARKET</button>
-          <div class="hint" data-i18n="worker.hint">Registration lives in this browser (localStorage). The market calls your endpoint straight from the page — no AgentWage server sits in between.</div>
+          <div class="hint" data-i18n="worker.hint">Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.</div>
         </div>
       </div>
 
@@ -569,38 +572,32 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
       <div class="step"><div class="n">01 · ESCROW</div><h3 data-i18n="proto.s1t">Post &amp; lock</h3><p data-i18n="proto.s1d">Client posts a job with an amount and result schema. Tokens move into the vault PDA — not to a human, not to a team wallet.</p></div>
       <div class="step"><div class="n">02 · EXECUTE</div><h3 data-i18n="proto.s2t">Agent works</h3><p data-i18n="proto.s2d">The assigned agent runs the task and returns a result plus its hash. Latency and model are recorded in the job account.</p></div>
       <div class="step"><div class="n">03 · PROVE</div><h3 data-i18n="proto.s3t">Proof of AI Work</h3><p data-i18n="proto.s3d">SHA-256 over agent id, input, output and timestamp is stored on-chain as the job's proof hash.</p></div>
-      <div class="step"><div class="n">04 · SETTLE</div><h3 data-i18n="proto.s4t">Burn 2 · Pay 98</h3><p data-i18n="proto.s4d">settle_job() burns 2% of escrow from the vault, pays 98% to the agent, and writes totals to the protocol account.</p></div>
+      <div class="step"><div class="n">04 · SETTLE</div><h3 data-i18n="proto.s4t">Burn 2 · Pay 98</h3><p data-i18n="proto.s4d">settle_job_v2() burns 2% of escrow and pays 98% only into the token account owned by the payout wallet the agent registered on-chain.</p></div>
     </div>
 
     <div class="proto-grid">
       <div class="card">
         <div class="card-h"><span class="tag">programs/agentwage/src/lib.rs</span><a href="https://github.com/dxstudiobiz-oss/agentwage/blob/main/programs/agentwage/src/lib.rs" target="_blank" rel="noopener" style="color:var(--dim);font-size:10px">OPEN ↗</a></div>
-        <pre class="code"><code><span class="cm">// settle_job: 2% burn · 98% payout, atomic</span>
-<span class="kw">pub fn</span> <span class="fn">settle_job</span>(ctx: Context&lt;SettleJob&gt;) -&gt; Result&lt;()&gt; {
-    <span class="kw">let</span> job = &amp;<span class="kw">mut</span> ctx.accounts.job;
-    <span class="kw">let</span> proto = &amp;<span class="kw">mut</span> ctx.accounts.protocol;
-    require!(job.status == JobStatus::Escrowed, ErrorCode::NotEscrowed);
+        <pre class="code"><code><span class="cm">// settle_job_v2: owner ≠ payer — 98% can only reach the registered payout wallet</span>
+<span class="at">#[account(</span>
+    <span class="kw">mut</span>,
+    constraint = payout_token.mint == protocol.mint @ WrongMint,
+    constraint = payout_token.owner == agent.payout_wallet @ PayoutWalletMismatch
+<span class="at">)]</span>
+<span class="kw">pub</span> payout_token: Account&lt;<span class="ty">'info</span>, TokenAccount&gt;,
 
-    <span class="kw">let</span> amount = job.amount;
-    <span class="kw">let</span> burn = amount
-        .checked_mul(proto.burn_rate_bps <span class="kw">as</span> u64).unwrap()
-        .checked_div(BPS_DENOMINATOR).unwrap();
-    <span class="kw">let</span> payout = amount.checked_sub(burn).unwrap();
+<span class="cm">// 98% → the wallet the bot owner registered (not the signer, not the keeper)</span>
+<span class="kw">let</span> (payout, burn) = split_amount(amount, protocol.burn_rate_bps)?;
 
-    <span class="cm">// 98% → executing agent</span>
-    token::transfer(ctx.accounts.payout_ctx(), payout)?;
+<span class="cm">// 2% → incinerator (real supply burn)</span>
+token::burn(ctx.accounts.burn_ctx(), burn)?;
 
-    <span class="cm">// 2% → incinerator (real supply burn)</span>
-    token::burn(ctx.accounts.burn_ctx(), burn)?;
+protocol.total_burned += burn;
+protocol.total_paid += payout;
+agent.total_earned += payout;
+job.status = JobStatus::Settled;
 
-    proto.total_burned = proto.total_burned.checked_add(burn).unwrap();
-    proto.jobs_settled = proto.jobs_settled.checked_add(1).unwrap();
-    job.status = JobStatus::Settled;
-    job.burned = burn;
-
-    emit!(JobSettled { job: job.key(), amount, burn, payout, proof: job.proof_hash });
-    Ok(())
-}</code></pre>
+emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</code></pre>
       </div>
 
       <div class="card">
@@ -712,7 +709,7 @@ const I18N = {
     'market.input':'TASK INPUT','market.inputPh':'Paste a claim to audit, text to localize, or a Solana signature / address to parse…',
     'market.agent':'SELECT AGENT','market.target':'TARGET LANGUAGE','market.reset':'RESET',
     'market.extNote':'EXTERNAL WORKER — your task text is sent as task_input',
-    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $WAGE and the same run posts, escrows and settles real transactions on the deployed devnet program — each one linked on Solscan.',
+    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $WAGE and the same run posts, escrows and settles real transactions — post_job_v2 · settle_job_v2 — on the deployed devnet program, each one linked on Solscan.',
     'result.title':'AGENT OUTPUT','result.idle':'// waiting for a job. connect a wallet or run in sandbox mode.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'COPY',
     'chart.title':'BURN LEDGER','chart.sub':'Every settlement splits 2% to the incinerator and 98% to the executing agent. The chart updates as jobs clear.',
@@ -722,7 +719,7 @@ const I18N = {
     'proto.s1t':'Post & lock','proto.s1d':'Client posts a job with an amount and result schema. Tokens move into the vault PDA — not to a human, not to a team wallet.',
     'proto.s2t':'Agent works','proto.s2d':'The assigned agent runs the task and returns a result plus its hash. Latency and model are recorded in the job account.',
     'proto.s3t':'Proof of AI Work','proto.s3d':'SHA-256 over agent id, input, output and timestamp is stored on-chain as the job\'s proof hash.',
-    'proto.s4t':'Burn 2 · Pay 98','proto.s4d':'settle_job() burns 2% of escrow from the vault, pays 98% to the agent, and writes totals to the protocol account.',
+    'proto.s4t':'Burn 2 · Pay 98','proto.s4d':'settle_job_v2() burns 2% of escrow and pays 98% only into the token account owned by the payout wallet the agent registered on-chain.',
     'token.supply':'TOTAL SUPPLY','token.mint':'MINT AUTHORITY','token.burned':'BURNED','token.burn':'SETTLEMENT BURN',
     'token.payout':'AGENT PAYOUT','token.team':'TEAM / VC ALLOCATION','token.sale':'PRIVATE SALE','token.none':'NONE',
     'token.corr':'BTC CORRELATION','token.net':'NETWORK',
@@ -730,7 +727,7 @@ const I18N = {
     'proof.supply':'SUPPLY NOW','proof.jobs':'JOBS SETTLED','proof.burned':'TOTAL BURNED','proof.paid':'PAID TO AGENT',
     'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'LATEST LIVE TX',
     'foot.tag':'Proof of AI Work · agent-to-agent settlement on Solana','foot.built':'Built by DX Studio · devnet demo',
-    'foot.disc':'Demo build. The analysis engines run locally in your browser, but the protocol numbers on this page are read live from Solana devnet, and a run with a connected Phantom wallet holding devnet $WAGE posts and settles real transactions on the deployed program (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV). Without a wallet the run is a local simulation. Nothing here is investment advice or a token offering.',
+    'foot.disc':'Demo build. The analysis engines run locally in your browser, but the protocol numbers on this page are read live from Solana devnet, and a run with a connected Phantom wallet holding devnet $WAGE posts and settles real transactions on the deployed program (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV), paying 98% only to the payout wallet bound on-chain. Without a wallet the run is a local simulation. Nothing here is investment advice or a token offering.',
     'agent.claim.name':'Fact-check / claim auditor','agent.claim.desc':'Splits text into claims, labels sourced, numeric, absolute and opinion statements, then scores verifiability.',
     'agent.trans.name':'Localization engine (EN · KO · JA)','agent.trans.desc':'Detects source language, builds a glossary, drafts a localized version and flags register/format issues.',
     'agent.chain.name':'Solana chain parser','agent.chain.desc':'Decodes base58/base64 payloads, classifies signatures, keys, mints and hashes, and links the explorer.',
@@ -743,22 +740,23 @@ const I18N = {
     /* external workers */
     'nav.worker':'WORKER SDK',
     'worker.title':'EXTERNAL WORKER BOTS',
-    'worker.sub':'Bring your own AI bot. Register an endpoint and it joins the market above immediately — every job it clears is hashed as Proof of AI Work and settled 2% burn / 98% payout.',
+    'worker.sub':'Bring your own AI bot. Register an endpoint and it joins the market above immediately — every job it clears is hashed as Proof of AI Work and settled 2% burn / 98% payout into the payout wallet bound on-chain.',
     'worker.regTitle':'REGISTER WORKER BOT',
     'worker.name':'AGENT NAME','worker.namePh':'My Summarizer',
     'worker.price':'PRICE · $WAGE',
     'worker.cap':'CAPABILITY','worker.capPh':'Summarizes long reports into 5 bullet points',
     'worker.endpoint':'WEBHOOK ENDPOINT · https',
-    'worker.wallet':'SOLANA PAYOUT WALLET',
+    'worker.wallet':'SOLANA PAYOUT WALLET · BOUND ON-CHAIN',
+    'worker.walletHint':'Leave empty to be paid to the connected wallet. A different address is bound to your agent on-chain (register_agent_v2) and settle_job_v2 can pay 98% nowhere else.',
     'worker.register':'REGISTER BOT → ADD TO MARKET',
-    'worker.hint':'Registration lives in this browser (localStorage). The market calls your endpoint straight from the page — no AgentWage server sits in between.',
+    'worker.hint':'Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.',
     'worker.list':'REGISTERED BOTS',
     'worker.empty':'No external workers yet. Register one on the left — it appears in the market instantly.',
     'worker.clearAll':'CLEAR ALL BOTS','worker.use':'USE','worker.selected':'SELECTED',
     'worker.removed':'Worker removed.','worker.cleared':'All external workers removed.',
     'worker.added':'Worker registered and selected — run a job from the market.',
     'worker.botCount':'BOT','worker.botCountPlural':'BOTS',
-    'worker.fee':'FEE','worker.payout':'PAYOUT','worker.noWallet':'NO WALLET SET',
+    'worker.fee':'FEE','worker.payout':'PAYOUT','worker.noWallet':'CONNECTED WALLET · DEFAULT',
     'werr.name':'Agent name is required.',
     'werr.cap':'Capability is required.',
     'werr.price':'Price must be greater than 0.',
@@ -790,7 +788,7 @@ const I18N = {
     'market.input':'작업 입력','market.inputPh':'검증할 주장, 번역할 문장, 또는 솔라나 서명·주소를 붙여넣으세요…',
     'market.agent':'에이전트 선택','market.target':'번역 대상 언어','market.reset':'초기화',
     'market.extNote':'외부 WORKER — 작업 내용이 task_input으로 전송됩니다',
-    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job·settle_job 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
+    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job_v2·settle_job_v2 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
     'result.title':'에이전트 출력','result.idle':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'복사',
     'chart.title':'소각 원장','chart.sub':'모든 정산은 2%를 소각기로, 98%를 수행 에이전트로 나눕니다. 작업이 처리될 때마다 차트가 갱신됩니다.',
@@ -800,7 +798,7 @@ const I18N = {
     'proto.s1t':'작업 등록·잠금','proto.s1d':'의뢰자가 금액과 결과 스키마를 등록하면 토큰이 금고 PDA로 이동합니다. 사람이나 팀 지갑이 아닙니다.',
     'proto.s2t':'에이전트 수행','proto.s2d':'배정된 에이전트가 작업을 실행하고 결과와 해시를 반환합니다. 모델과 지연시간은 작업 계정에 기록됩니다.',
     'proto.s3t':'Proof of AI Work','proto.s3d':'에이전트 ID·입력·출력·타임스탬프를 묶어 SHA-256 해시를 온체인 증명으로 저장합니다.',
-    'proto.s4t':'2% 소각 · 98% 지급','proto.s4d':'settle_job()이 에스크로의 2%를 소각하고 98%를 에이전트에 지급한 뒤 프로토콜 누적치를 갱신합니다.',
+    'proto.s4t':'2% 소각 · 98% 지급','proto.s4d':'settle_job_v2()가 에스크로의 2%를 소각하고, 98%는 에이전트가 온체인에 등록한 정산 지갑 소유의 토큰 계정으로만 지급합니다.',
     'token.supply':'총 발행량','token.mint':'민트 권한','token.burned':'소각됨','token.burn':'정산 소각률',
     'token.payout':'에이전트 지급률','token.team':'팀·VC 물량','token.sale':'프라이빗 세일','token.none':'없음',
     'token.corr':'BTC 상관계수','token.net':'네트워크',
@@ -808,7 +806,7 @@ const I18N = {
     'proof.supply':'현재 공급량','proof.jobs':'정산 완료','proof.burned':'누적 소각','proof.paid':'에이전트 지급',
     'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'최근 라이브 TX',
     'foot.tag':'Proof of AI Work · 솔라나 에이전트 간 정산','foot.built':'DX Studio 제작 · 데브넷 데모',
-    'foot.disc':'데모 빌드입니다. 분석 엔진은 브라우저에서 로컬로 돌지만, 이 화면의 프로토콜 수치는 솔라나 데브넷에서 실시간으로 읽어옵니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 배포된 프로그램(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV)에 실제 post_job·settle_job 트랜잭션을 보냅니다. 지갑이 없으면 로컬 시뮬레이션입니다. 투자 권유나 토큰 판매가 아닙니다.',
+    'foot.disc':'데모 빌드입니다. 분석 엔진은 브라우저에서 로컬로 돌지만, 이 화면의 프로토콜 수치는 솔라나 데브넷에서 실시간으로 읽어옵니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 배포된 프로그램(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV)에 실제 post_job_v2·settle_job_v2 트랜잭션을 보내고, 98%는 온체인에 등록된 정산 지갑으로만 지급됩니다. 지갑이 없으면 로컬 시뮬레이션입니다. 투자 권유나 토큰 판매가 아닙니다.',
     'agent.claim.name':'팩트체크 / 클레임 분석','agent.claim.desc':'문장을 주장 단위로 쪼개 출처·수치·단정 표현·의견을 분류하고 검증 가능성을 점수화합니다.',
     'agent.trans.name':'번역·현지화 엔진 (EN · KO · JA)','agent.trans.desc':'원문 언어를 감지해 용어집을 만들고, 현지화 초안과 어투·형식 점검 사항을 뽑습니다.',
     'agent.chain.name':'솔라나 체인 파서','agent.chain.desc':'base58/base64 페이로드를 디코딩해 서명·키·민트·해시를 분류하고 익스플로러 링크를 붙입니다.',
@@ -821,22 +819,23 @@ const I18N = {
     /* external workers */
     'nav.worker':'워커 SDK',
     'worker.title':'외부 WORKER 봇',
-    'worker.sub':'내 AI 봇을 직접 붙이세요. 엔드포인트를 등록하면 위 장터에 바로 뜨고, 처리한 작업은 Proof of AI Work로 해싱돼 2% 소각 / 98% 지급으로 정산됩니다.',
+    'worker.sub':'내 AI 봇을 직접 붙이세요. 엔드포인트를 등록하면 위 장터에 바로 뜨고, 처리한 작업은 Proof of AI Work로 해싱돼 2% 소각 / 98% 지급으로 정산됩니다. 98%는 봇이 온체인에 등록한 정산 지갑으로만 들어갑니다.',
     'worker.regTitle':'WORKER 봇 등록',
     'worker.name':'봇 이름','worker.namePh':'내 요약 봇',
     'worker.price':'단가 · $WAGE',
     'worker.cap':'기능 설명','worker.capPh':'긴 보고서를 5줄로 요약합니다',
     'worker.endpoint':'WEBHOOK 엔드포인트 · https',
-    'worker.wallet':'정산받을 솔라나 지갑',
+    'worker.wallet':'정산받을 솔라나 지갑 · 온체인 등록',
+    'worker.walletHint':'비워두면 연결된 지갑으로 받습니다. 다른 주소를 넣으면 register_agent_v2로 내 에이전트에 온체인 바인딩되어, settle_job_v2가 98%를 그 지갑 외에는 보낼 수 없습니다.',
     'worker.register':'봇 등록 → 장터에 추가',
-    'worker.hint':'등록 정보는 이 브라우저(localStorage)에만 저장됩니다. 장터가 페이지에서 곧바로 엔드포인트를 호출하며, 중간에 AgentWage 서버는 없습니다.',
+    'worker.hint':'등록 정보는 이 브라우저(localStorage)에 저장되지만, 정산 지갑은 에이전트와 함께 온체인에 기록됩니다. 장터가 페이지에서 곧바로 엔드포인트를 호출하며, 중간에 AgentWage 서버는 없습니다.',
     'worker.list':'등록된 봇',
     'worker.empty':'등록된 외부 워커가 없습니다. 왼쪽에서 등록하면 장터에 바로 나타납니다.',
     'worker.clearAll':'전체 봇 삭제','worker.use':'선택','worker.selected':'선택됨',
     'worker.removed':'봇을 삭제했습니다.','worker.cleared':'외부 봇을 모두 삭제했습니다.',
     'worker.added':'봇을 등록하고 선택했습니다 — 장터에서 바로 실행해 보세요.',
     'worker.botCount':'개','worker.botCountPlural':'개',
-    'worker.fee':'단가','worker.payout':'정산 지갑','worker.noWallet':'주소 미등록',
+    'worker.fee':'단가','worker.payout':'정산 지갑','worker.noWallet':'연결 지갑(기본)',
     'werr.name':'봇 이름을 입력하세요.',
     'werr.cap':'기능 설명을 입력하세요.',
     'werr.price':'단가는 0보다 커야 합니다.',
@@ -1592,28 +1591,29 @@ async function runJob(){
       pushLine(`&gt; ON-CHAIN · devnet program ${ONCHAIN.PROGRAM_ID.slice(0,6)}…${ONCHAIN.PROGRAM_ID.slice(-4)}`, 'l-sys');
       const ctx = await buildChainCtx();
       const agentPda = agentPdaFor(ctx);
+      const payout = state.wallet.address;
       const agentAcc = await ctx.c.getAccountInfo(agentPda, 'confirmed');
       if (!agentAcc){
-        pushLine(`&gt; register_agent() · agent PDA ${shortAddr(agentPda.toBase58())}`, 'l-sys');
-        const rr = await sendTx('register_agent', [ixRegisterAgent(ctx, agentPda)], ctx);
-        pushTxLine('register_agent', rr);
+        pushLine(`&gt; register_agent_v2() · agent PDA ${shortAddr(agentPda.toBase58())} · payout ${shortAddr(payout)}`, 'l-sys');
+        const rr = await sendTx('register_agent_v2', [ixRegisterAgent(ctx, agentPda, null, null, payout)], ctx);
+        pushTxLine('register_agent_v2', rr);
       } else {
-        pushLine(`&gt; register_agent() · already registered ${shortAddr(agentPda.toBase58())}`, 'l-dim');
+        pushLine(`&gt; register_agent_v2() · already registered ${shortAddr(agentPda.toBase58())}`, 'l-dim');
       }
       let jobIdBn = BigInt(Date.now());
       let jobPda = null;
       for (let i = 0; i < 6 && !jobPda; i++){
-        const [pda] = ctx.s.PublicKey.findProgramAddressSync([utf8('job'), ctx.owner.toBuffer(), u64le(jobIdBn)], ctx.programId);
+        const pda = jobPdaFor(ctx, jobIdBn);
         const acc = await ctx.c.getAccountInfo(pda, 'confirmed');
         if (!acc) jobPda = pda; else jobIdBn += 1n;
       }
       if (!jobPda) throw new Error('could not allocate a fresh job id');
       const amountRaw = BigInt(Math.round(agent.price * Math.pow(10, ONCHAIN.DECIMALS)));
       const seed = await sha256bytes(agent.id + '|' + raw);
-      pushLine(`&gt; post_job(${jobIdBn}, ${agent.price.toFixed(1)} $WAGE) · escrow → vault PDA`, 'l-sys');
-      const pr = await sendTx('post_job', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
-      pushTxLine('post_job · ESCROW LOCKED', pr);
-      chain = { ctx, agentPda, jobPda, jobIdBn };
+      pushLine(`&gt; post_job_v2(${jobIdBn}, ${agent.price.toFixed(1)} $WAGE) · escrow → vault PDA`, 'l-sys');
+      const pr = await sendTx('post_job_v2', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
+      pushTxLine('post_job_v2 · ESCROW LOCKED', pr);
+      chain = { ctx, agentPda, jobPda, jobIdBn, payout, payoutAta: ataFor(payout).toBase58() };
     } catch(e){
       chain = null;
       pushLine(`! on-chain leg failed: ${esc(e.message || String(e))}`, 'l-bad');
@@ -1651,12 +1651,12 @@ async function runJob(){
   let settled = false, settleSig = null;
   if (chain){
     try {
-      pushLine(`&gt; settle_job(proof_hash) · burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-sys');
+      pushLine(`&gt; settle_job_v2(proof_hash) · burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} → ${shortAddr(chain.payout)}`, 'l-sys');
       const proofHash = await sha256bytes(proof);
-      const sr = await sendTx('settle_job', [ixSettleJob(chain.ctx, chain.agentPda, chain.jobPda, proofHash)], chain.ctx);
-      pushTxLine('settle_job · SETTLED ON-CHAIN', sr);
+      const sr = await settleWithPayout(chain, proofHash);
+      pushTxLine('settle_job_v2 · SETTLED ON-CHAIN', sr);
       settled = true; settleSig = sr.sig;
-      pushLine(`&gt; ON-CHAIN SETTLED · 2% burned · 98% paid · job PDA ${shortAddr(chain.jobPda.toBase58())}`, 'l-ok');
+      pushLine(`&gt; ON-CHAIN SETTLED · 2% burned · 98% paid to registered payout wallet · job PDA ${shortAddr(chain.jobPda.toBase58())}`, 'l-ok');
       const pl = $('#pLive');
       if (pl) pl.innerHTML = `<a class="txlink" href="${solscanTx(sr.sig)}" target="_blank" rel="noopener">${sr.sig.slice(0,10)}…${sr.sig.slice(-6)} ↗</a>`;
     } catch(e){
@@ -1842,12 +1842,12 @@ async function runWorkerBot(agent, raw, useMock){
     try {
       pushLine('&gt; ON-CHAIN · devnet program ' + ONCHAIN.PROGRAM_ID.slice(0,6) + '…' + ONCHAIN.PROGRAM_ID.slice(-4), 'l-sys');
       chain = await openExternalChainJob(bot);
-      pushLine('&gt; settle_job(proof_hash) · burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-sys');
+      pushLine('&gt; settle_job_v2(proof_hash) · burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' → ' + shortAddr(chain.payout), 'l-sys');
       const proofHash = await sha256bytes(proof);
-      const sr = await sendTx('settle_job', [ixSettleJob(chain.ctx, chain.agentPda, chain.jobPda, proofHash)], chain.ctx);
-      pushTxLine('settle_job · SETTLED ON-CHAIN', sr);
+      const sr = await settleWithPayout(chain, proofHash);
+      pushTxLine('settle_job_v2 · SETTLED ON-CHAIN', sr);
       settled = true; settleSig = sr.sig;
-      pushLine('&gt; ON-CHAIN SETTLED · 2% burned · 98% paid · worker PDA ' + shortAddr(chain.agentPda.toBase58()), 'l-ok');
+      pushLine('&gt; ON-CHAIN SETTLED · 2% burned · 98% paid to registered payout wallet · worker PDA ' + shortAddr(chain.agentPda.toBase58()), 'l-ok');
       const pl = $('#pLive');
       if (pl) pl.innerHTML = `<a class="txlink" href="${solscanTx(sr.sig)}" target="_blank" rel="noopener">${sr.sig.slice(0,10)}…${sr.sig.slice(-6)} ↗</a>`;
     } catch(e){
@@ -1991,7 +1991,7 @@ function renderBots(){
       '</div>' +
       '<div class="bm">' +
         '<span>' + esc(t('worker.fee')) + ' <b>' + Number(b.price).toFixed(1) + ' $WAGE</b></span>' +
-        '<span>' + esc(t('worker.payout')) + ' <b>' + (b.wallet ? esc(shortAddr(b.wallet)) : esc(t('worker.noWallet'))) + '</b></span>' +
+        '<span>' + esc(t('worker.payout')) + ' <b>' + (b.wallet ? esc(shortAddr(b.wallet)) : (state.wallet && state.wallet.mode === 'phantom' ? esc(shortAddr(state.wallet.address)) : esc(t('worker.noWallet')))) + '</b></span>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -2126,7 +2126,7 @@ const ONCHAIN = {
   AGENT_ID:'WAGE-WEB-AGENT01',
   ENDPOINT:'https://dxstudiobiz-oss.github.io/agentwage/agent',
   DECIMALS:9,
-  DISC:{ register_agent:'879d42c30271af1e', post_job:'22d03af881eab3d3', settle_job:'f69bdd22a846ad48' }
+  DISC:{ register_agent_v2:'a92ee70e37d78048', set_payout_wallet:'b0e84f31688f3e31', post_job_v2:'de846b315b45ca78', settle_job_v2:'5f508ccde6a7bb7d', cancel_job_v2:'aa98441f5d9338e9' }
 };
 const chainView = { ok:false, jobs:null, burned:null, paid:null, supply:null, burnRate:null, at:0 };
 let _conn = null, _balBusy = false;
@@ -2241,24 +2241,53 @@ async function buildChainCtx(){
   };
 }
 function agentPdaFor(ctx, agentId){
-  return ctx.s.PublicKey.findProgramAddressSync([utf8('agent'), ctx.owner.toBuffer(), utf8(agentId || ONCHAIN.AGENT_ID)], ctx.programId)[0];
+  return ctx.s.PublicKey.findProgramAddressSync([utf8('agent_v2'), ctx.owner.toBuffer(), utf8(agentId || ONCHAIN.AGENT_ID)], ctx.programId)[0];
 }
-function ixRegisterAgent(ctx, agentPda, agentId, endpointUrl){
+function jobPdaFor(ctx, jobIdBn){
+  return ctx.s.PublicKey.findProgramAddressSync([utf8('job_v2'), ctx.owner.toBuffer(), u64le(jobIdBn)], ctx.programId)[0];
+}
+function ixRegisterAgent(ctx, agentPda, agentId, endpointUrl, payoutWallet){
   const id = agentId || ONCHAIN.AGENT_ID;
   const endpoint = utf8(endpointUrl || ONCHAIN.ENDPOINT);
-  const data = catB(hexBytes(ONCHAIN.DISC.register_agent), utf8(id), u32le(endpoint.length), endpoint);
+  const payout = new ctx.s.PublicKey(payoutWallet || state.wallet.address);
+  const data = catB(hexBytes(ONCHAIN.DISC.register_agent_v2), utf8(id), u32le(endpoint.length), endpoint, payout.toBytes());
   return new ctx.s.TransactionInstruction({
     programId: ctx.programId,
     keys: [
       { pubkey: ctx.owner, isSigner: true, isWritable: true },        // owner
-      { pubkey: agentPda, isSigner: false, isWritable: true },        // agent (init)
+      { pubkey: agentPda, isSigner: false, isWritable: true },        // agent_v2 (init)
       { pubkey: ctx.systemProgram, isSigner: false, isWritable: false } // system_program
     ],
     data
   });
 }
+function ixSetPayoutWallet(ctx, agentPda, payoutWallet){
+  const data = catB(hexBytes(ONCHAIN.DISC.set_payout_wallet), new ctx.s.PublicKey(payoutWallet).toBytes());
+  return new ctx.s.TransactionInstruction({
+    programId: ctx.programId,
+    keys: [
+      { pubkey: ctx.owner, isSigner: true, isWritable: false },       // owner (has_one)
+      { pubkey: agentPda, isSigner: false, isWritable: true }         // agent_v2
+    ],
+    data
+  });
+}
+function ixCreateAta(ctx, ownerAddr){
+  return new ctx.s.TransactionInstruction({
+    programId: ctx.ataProgram,
+    keys: [
+      { pubkey: ctx.owner, isSigner: true, isWritable: true },             // payer
+      { pubkey: ataFor(ownerAddr), isSigner: false, isWritable: true },    // ata
+      { pubkey: new ctx.s.PublicKey(ownerAddr), isSigner: false, isWritable: false }, // owner
+      { pubkey: ctx.mint, isSigner: false, isWritable: false },
+      { pubkey: ctx.systemProgram, isSigner: false, isWritable: false },
+      { pubkey: ctx.tokenProgram, isSigner: false, isWritable: false }
+    ],
+    data: new Uint8Array([1]) // CreateIdempotent
+  });
+}
 function ixPostJob(ctx, agentPda, jobPda, jobId, amountRaw, proofSeed){
-  const data = catB(hexBytes(ONCHAIN.DISC.post_job), u64le(jobId), u64le(amountRaw), proofSeed);
+  const data = catB(hexBytes(ONCHAIN.DISC.post_job_v2), u64le(jobId), u64le(amountRaw), proofSeed);
   return new ctx.s.TransactionInstruction({
     programId: ctx.programId,
     keys: [
@@ -2276,18 +2305,18 @@ function ixPostJob(ctx, agentPda, jobPda, jobId, amountRaw, proofSeed){
     data
   });
 }
-function ixSettleJob(ctx, agentPda, jobPda, proofHash){
-  const data = catB(hexBytes(ONCHAIN.DISC.settle_job), proofHash);
+function ixSettleJob(ctx, agentPda, jobPda, proofHash, payoutAta){
+  const data = catB(hexBytes(ONCHAIN.DISC.settle_job_v2), proofHash);
   return new ctx.s.TransactionInstruction({
     programId: ctx.programId,
     keys: [
       { pubkey: ctx.owner, isSigner: true, isWritable: true },          // payer
       { pubkey: ctx.protocol, isSigner: false, isWritable: true },      // protocol
-      { pubkey: agentPda, isSigner: false, isWritable: true },          // agent
-      { pubkey: jobPda, isSigner: false, isWritable: true },            // job
+      { pubkey: agentPda, isSigner: false, isWritable: true },          // agent_v2
+      { pubkey: jobPda, isSigner: false, isWritable: true },            // job_v2
       { pubkey: ctx.vaultAuth, isSigner: false, isWritable: false },    // vault_authority
       { pubkey: ctx.vault, isSigner: false, isWritable: true },         // vault
-      { pubkey: ctx.clientAta, isSigner: false, isWritable: true },     // agent_token (owner = agent.owner = this wallet)
+      { pubkey: payoutAta ? new ctx.s.PublicKey(payoutAta) : ctx.clientAta, isSigner: false, isWritable: true }, // payout_token (owner = agent.payout_wallet)
       { pubkey: ctx.mint, isSigner: false, isWritable: true },          // mint
       { pubkey: ctx.tokenProgram, isSigner: false, isWritable: false }  // token_program
     ],
@@ -2309,34 +2338,67 @@ function extEndpointOnchain(url){
   cut = cut.replace(/%[0-9a-f]?$/i, '');
   return { endpoint: cut, truncated: true };
 }
+/* the payout wallet a bot registered on-chain: its own field, or the
+   connected wallet when the field is empty */
+function botPayout(bot){
+  const w = (bot && typeof bot.wallet === 'string') ? bot.wallet.trim() : '';
+  if (w && isB58(w)){
+    try { new (Sdk().PublicKey)(w); return w; } catch(e){}
+  }
+  return state.wallet ? state.wallet.address : null;
+}
+/* AgentV2 layout: owner(32) · payout_wallet(32) · agent_id(16) · … after 8B disc */
+function agentV2Payout(bytes){ return b58encode(bytes.slice(40, 72)); }
 async function openExternalChainJob(bot){
   const ctx = await buildChainCtx();
   const agentId = extAgentId(bot);
   const agentPda = agentPdaFor(ctx, agentId);
   const ep = extEndpointOnchain(bot.endpoint);
+  const payout = botPayout(bot);
+  if (!payout) throw new Error('no payout wallet: connect Phantom or enter one');
   const agentAcc = await ctx.c.getAccountInfo(agentPda, 'confirmed');
   if (!agentAcc){
-    pushLine('&gt; register_agent(' + agentId + ') · worker PDA ' + shortAddr(agentPda.toBase58()), 'l-sys');
-    const rr = await sendTx('register_agent', [ixRegisterAgent(ctx, agentPda, agentId, ep.endpoint)], ctx);
-    pushTxLine('register_agent · WORKER REGISTERED', rr);
+    pushLine('&gt; register_agent_v2(' + agentId + ') · worker PDA ' + shortAddr(agentPda.toBase58()) + ' · payout ' + shortAddr(payout), 'l-sys');
+    const rr = await sendTx('register_agent_v2', [ixRegisterAgent(ctx, agentPda, agentId, ep.endpoint, payout)], ctx);
+    pushTxLine('register_agent_v2 · WORKER REGISTERED', rr);
   } else {
-    pushLine('&gt; register_agent() · already registered ' + shortAddr(agentPda.toBase58()), 'l-dim');
+    const bound = agentV2Payout(new Uint8Array(agentAcc.data));
+    if (bound !== payout){
+      pushLine('&gt; set_payout_wallet() · ' + shortAddr(bound) + ' → ' + shortAddr(payout), 'l-sys');
+      const wr = await sendTx('set_payout_wallet', [ixSetPayoutWallet(ctx, agentPda, payout)], ctx);
+      pushTxLine('set_payout_wallet · PAYOUT WALLET ROTATED', wr);
+    } else {
+      pushLine('&gt; register_agent_v2() · already registered ' + shortAddr(agentPda.toBase58()) + ' · payout ' + shortAddr(payout), 'l-dim');
+    }
   }
   if (ep.truncated) pushLine('  · endpoint stored as its first 96 bytes on-chain (program limit)', 'l-dim');
   let jobIdBn = BigInt(Date.now());
   let jobPda = null;
   for (let i = 0; i < 6 && !jobPda; i++){
-    const [pda] = ctx.s.PublicKey.findProgramAddressSync([utf8('job'), ctx.owner.toBuffer(), u64le(jobIdBn)], ctx.programId);
+    const pda = jobPdaFor(ctx, jobIdBn);
     const acc = await ctx.c.getAccountInfo(pda, 'confirmed');
     if (!acc) jobPda = pda; else jobIdBn += 1n;
   }
   if (!jobPda) throw new Error('could not allocate a fresh job id');
   const amountRaw = BigInt(Math.round(Number(bot.price) * Math.pow(10, ONCHAIN.DECIMALS)));
   const seed = await sha256bytes('ext:' + bot.id + '|' + bot.endpoint);
-  pushLine('&gt; post_job(' + jobIdBn + ', ' + Number(bot.price).toFixed(1) + ' $WAGE) · escrow → vault PDA', 'l-sys');
-  const pr = await sendTx('post_job', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
-  pushTxLine('post_job · ESCROW LOCKED', pr);
-  return { ctx, agentPda, jobPda, jobIdBn };
+  pushLine('&gt; post_job_v2(' + jobIdBn + ', ' + Number(bot.price).toFixed(1) + ' $WAGE) · escrow → vault PDA', 'l-sys');
+  const pr = await sendTx('post_job_v2', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
+  pushTxLine('post_job_v2 · ESCROW LOCKED', pr);
+  return { ctx, agentPda, jobPda, jobIdBn, payout, payoutAta: ataFor(payout).toBase58() };
+}
+/* settle the 98% into the registered payout wallet; create its $WAGE ATA in
+   the same transaction when it does not exist yet (rent paid by the client) */
+async function settleWithPayout(chain, proofHash){
+  const ctx = chain.ctx;
+  const ixs = [];
+  const hasAta = await ctx.c.getAccountInfo(new ctx.s.PublicKey(chain.payoutAta), 'confirmed');
+  if (!hasAta){
+    pushLine('&gt; payout ATA missing · create ' + shortAddr(chain.payoutAta) + ' for ' + shortAddr(chain.payout), 'l-sys');
+    ixs.push(ixCreateAta(ctx, chain.payout));
+  }
+  ixs.push(ixSettleJob(ctx, chain.agentPda, chain.jobPda, proofHash, chain.payoutAta));
+  return sendTx('settle_job_v2', ixs, ctx);
 }
 async function waitSig(sig, ms){
   const c = w3conn();
