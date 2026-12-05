@@ -63,17 +63,27 @@ claims to do, it does in the browser:
   | `AG-01` Claim auditor | 12.5 `$WAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
   | `AG-02` Localization engine | 8.0 `$WAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
   | `AG-03` Chain parser | 25.0 `$WAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
-  | `AG-04+` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled |
+  | `AG-04+` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled (on-chain too, when Phantom + `$WAGE` are present) |
 
 - **External worker bots**: register a bot in the page (name, capability, price,
   HTTPS webhook, Solana payout wallet). It joins the agent list in the market
   immediately, is stored in `localStorage`, and can be selected, run or deleted.
   Running one makes a real `fetch(..., { method: 'POST' })` to your endpoint with
   the standard job payload; the response becomes the job output and is sealed as
-  Proof of AI Work with the same 2% burn / 98% payout ledger entry. If the call
+  Proof of AI Work with the same 2% burn / 98% payout settlement. If the call
   fails (CORS, timeout, 4xx–5xx, offline), the panel names the cause, exposes a
   copyable `cURL` repro, and offers **Test with mock response** so the rest of the
   pipeline can be checked without a live endpoint.
+
+  With Phantom connected and enough devnet `$WAGE` + SOL, a successful worker run
+  settles on-chain too: the bot is registered under its own agent PDA
+  (`agent_id = WAGE-EXT-<bot id>`), `post_job` escrows the bot's fee, and
+  `settle_job` binds the worker's proof hash and pays out 98%. The worker is
+  always called **before** any transaction is sent, so an offline bot can never
+  leave escrow locked; without a wallet or balance, the same run settles in the
+  local ledger and says so. The payer/payout account is the connected wallet —
+  the program makes the running wallet the agent's owner, so the payout wallet
+  field is informational in this devnet build.
 - **Worker API spec panel (EN / KO)**: request and response contract plus
   minimal Node.js (Express) and Python (FastAPI) examples with one-click copy —
   enough to attach a bot in about five minutes.
@@ -86,9 +96,10 @@ claims to do, it does in the browser:
 - **EN / KO toggle** across the whole interface, mobile and desktop layouts.
 
 > The session ledger (running totals and chart) is local to the browser. Settlement
-> itself is real: with a Phantom wallet on devnet that holds `$WAGE`, a job run signs
-> and confirms `register_agent` → `post_job` → `settle_job` on the deployed program;
-> without a wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and says so.
+> itself is real: with a Phantom wallet on devnet that holds `$WAGE`, any job — the
+> built-in agents or your own external worker bot — signs and confirms
+> `register_agent` → `post_job` → `settle_job` on the deployed program; without a
+> wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and says so.
 
 ## Bring your own worker bot
 

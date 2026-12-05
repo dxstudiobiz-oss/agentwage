@@ -1763,9 +1763,9 @@ async function runWorkerBot(agent, raw, useMock){
   pushLine('&gt; ' + jobId + ' · ' + bot.code + ' · ' + esc(bot.name) + ' · EXTERNAL WORKER', 'l-key');
   pushLine('&gt; CLIENT ' + shortAddr(state.wallet.address) + ' · ' + state.wallet.mode.toUpperCase(), 'l-sys');
   await sleep(90);
-  pushLine('&gt; ESCROW LOCKED ' + price.toFixed(1) + ' $WAGE → vault PDA', 'l-ok');
-  await sleep(110);
 
+  /* The worker is called BEFORE anything touches the chain: a bot that is
+     offline, times out or answers 4xx/5xx must not leave escrow behind. */
   let outText = '';
   let mock = false;
 
@@ -1832,24 +1832,57 @@ async function runWorkerBot(agent, raw, useMock){
   pushLine(proof, 'l-ok');
   $('#proofOut').textContent = proof;
 
-  await sleep(140);
-  pushLine('&gt; settle_job() → burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-key');
-  await sleep(110);
-  pushLine('&gt; SETTLED · burn ratio 2.00% · ledger +1', 'l-ok');
-  if (mock) pushLine('&gt; mock: response generated locally, worker endpoint never contacted', 'l-dim');
-  else if (state.wallet.mode === 'sandbox') pushLine('&gt; sandbox: token settlement simulated, your worker was really called', 'l-dim');
+  /* ---- leg 2: on-chain settlement for the external worker ----
+     Only reached once the endpoint really answered (mock runs never touch the
+     chain). register_agent(worker PDA) → post_job(fee) → settle_job(proof). */
+  let chain = null, settled = false, settleSig = null;
+  const live = !mock && canRunOnchain(agent);
 
-  state.jobs.push({
-    id: jobId, agent: 'ext:' + bot.id, external: true, mock,
-    agentName: bot.code + ' ' + bot.name + (mock ? ' · MOCK' : ''),
-    amount: price, burn, paid, hash: proof, time: nowTime(),
-    wallet: state.wallet.mode, ts: Date.now()
-  });
-  saveJobs();
-  renderStats(); renderChart(); renderTable();
+  if (live){
+    try {
+      pushLine('&gt; ON-CHAIN · devnet program ' + ONCHAIN.PROGRAM_ID.slice(0,6) + '…' + ONCHAIN.PROGRAM_ID.slice(-4), 'l-sys');
+      chain = await openExternalChainJob(bot);
+      pushLine('&gt; settle_job(proof_hash) · burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-sys');
+      const proofHash = await sha256bytes(proof);
+      const sr = await sendTx('settle_job', [ixSettleJob(chain.ctx, chain.agentPda, chain.jobPda, proofHash)], chain.ctx);
+      pushTxLine('settle_job · SETTLED ON-CHAIN', sr);
+      settled = true; settleSig = sr.sig;
+      pushLine('&gt; ON-CHAIN SETTLED · 2% burned · 98% paid · worker PDA ' + shortAddr(chain.agentPda.toBase58()), 'l-ok');
+      const pl = $('#pLive');
+      if (pl) pl.innerHTML = `<a class="txlink" href="${solscanTx(sr.sig)}" target="_blank" rel="noopener">${sr.sig.slice(0,10)}…${sr.sig.slice(-6)} ↗</a>`;
+    } catch(e){
+      pushLine('! on-chain leg failed: ' + esc(e.message || String(e)), 'l-bad');
+      if (chain) pushLine('  → escrow for job ' + chain.jobIdBn + ' stays in the vault PDA; run settle_job again to release it', 'l-warn');
+      else pushLine('  → no on-chain escrow was opened; the worker output above is kept', 'l-warn');
+    }
+  }
 
-  $('#outStatus').textContent = mock ? t('ext.mockStatus') : 'SETTLED';
+  if (!settled){
+    await sleep(140);
+    pushLine('&gt; settle_job() → burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-key');
+    await sleep(110);
+    pushLine('&gt; SETTLED · burn ratio 2.00% · ledger +1', 'l-ok');
+    if (mock) pushLine('&gt; mock: response generated locally, worker endpoint never contacted', 'l-dim');
+    else if (state.wallet.mode === 'sandbox') pushLine('&gt; sandbox: token settlement simulated, your worker was really called', 'l-dim');
+    else pushLine('&gt; on-chain skipped · $WAGE ' + Number(state.wallet.wage || 0).toFixed(4) + ' < ' + price.toFixed(1) + ' or devnet SOL missing', 'l-warn');
+  }
+
+  if (live && !settled){
+    $('#outStatus').textContent = 'FAILED';
+  } else {
+    state.jobs.push({
+      id: jobId, agent: 'ext:' + bot.id, external: true, mock,
+      agentName: bot.code + ' ' + bot.name + (mock ? ' · MOCK' : ''),
+      amount: price, burn, paid, hash: proof, time: nowTime(),
+      wallet: settled ? 'phantom' : state.wallet.mode, sig: settleSig, onchain: settled, ts: Date.now()
+    });
+    saveJobs();
+    renderStats(); renderChart(); renderTable();
+    $('#outStatus').textContent = mock ? t('ext.mockStatus') : 'SETTLED';
+  }
+
   endRun();
+  if (settled){ refreshWalletBalance(); telemetryOnchain(); }
 }
 
 /* ---------- register / manage ---------- */
@@ -2152,8 +2185,11 @@ async function walletBalances(address){
   return { sol, wage, hasAta, ata: ataFor(address).toBase58() };
 }
 function canRunOnchain(agent){
-  return !!(agent && !agent.ext && state.wallet && state.wallet.mode === 'phantom' && Sdk()
-    && Number(state.wallet.wage || 0) >= Number(agent.price));
+  if (!(agent && state.wallet && state.wallet.mode === 'phantom' && Sdk())) return false;
+  if (Number(state.wallet.wage || 0) < Number(agent.price)) return false;
+  const sol = state.wallet.sol;
+  if (sol != null && Number(sol) < 0.01) return false;   // fees + account rent
+  return true;
 }
 function onchainMode(){
   const simulated = !canRunOnchain(agentById(state.agent));
@@ -2202,12 +2238,13 @@ async function buildChainCtx(){
     clientAta: ataFor(state.wallet.address)
   };
 }
-function agentPdaFor(ctx){
-  return ctx.s.PublicKey.findProgramAddressSync([utf8('agent'), ctx.owner.toBuffer(), utf8(ONCHAIN.AGENT_ID)], ctx.programId)[0];
+function agentPdaFor(ctx, agentId){
+  return ctx.s.PublicKey.findProgramAddressSync([utf8('agent'), ctx.owner.toBuffer(), utf8(agentId || ONCHAIN.AGENT_ID)], ctx.programId)[0];
 }
-function ixRegisterAgent(ctx, agentPda){
-  const endpoint = utf8(ONCHAIN.ENDPOINT);
-  const data = catB(hexBytes(ONCHAIN.DISC.register_agent), utf8(ONCHAIN.AGENT_ID), u32le(endpoint.length), endpoint);
+function ixRegisterAgent(ctx, agentPda, agentId, endpointUrl){
+  const id = agentId || ONCHAIN.AGENT_ID;
+  const endpoint = utf8(endpointUrl || ONCHAIN.ENDPOINT);
+  const data = catB(hexBytes(ONCHAIN.DISC.register_agent), utf8(id), u32le(endpoint.length), endpoint);
   return new ctx.s.TransactionInstruction({
     programId: ctx.programId,
     keys: [
@@ -2254,6 +2291,50 @@ function ixSettleJob(ctx, agentPda, jobPda, proofHash){
     ],
     data
   });
+}
+/* ---- external worker → dedicated on-chain agent identity ----
+   agent_id is [u8; 16] in the program, so each registered bot gets a stable
+   16-char id derived from its local id; the endpoint is capped at 96 bytes. */
+function extAgentId(bot){
+  let id = ('WAGE-EXT-' + String(bot.id || 'BOT').toUpperCase()).replace(/[^A-Z0-9-]/g, '-');
+  if (id.length > 16) id = id.slice(0, 16);
+  return id.length < 16 ? id + '-'.repeat(16 - id.length) : id;
+}
+function extEndpointOnchain(url){
+  const bytes = utf8(url);
+  if (bytes.length <= 96) return { endpoint: url, truncated: false };
+  let cut = new TextDecoder('utf-8').decode(bytes.slice(0, 96));
+  cut = cut.replace(/%[0-9a-f]?$/i, '');
+  return { endpoint: cut, truncated: true };
+}
+async function openExternalChainJob(bot){
+  const ctx = await buildChainCtx();
+  const agentId = extAgentId(bot);
+  const agentPda = agentPdaFor(ctx, agentId);
+  const ep = extEndpointOnchain(bot.endpoint);
+  const agentAcc = await ctx.c.getAccountInfo(agentPda, 'confirmed');
+  if (!agentAcc){
+    pushLine('&gt; register_agent(' + agentId + ') · worker PDA ' + shortAddr(agentPda.toBase58()), 'l-sys');
+    const rr = await sendTx('register_agent', [ixRegisterAgent(ctx, agentPda, agentId, ep.endpoint)], ctx);
+    pushTxLine('register_agent · WORKER REGISTERED', rr);
+  } else {
+    pushLine('&gt; register_agent() · already registered ' + shortAddr(agentPda.toBase58()), 'l-dim');
+  }
+  if (ep.truncated) pushLine('  · endpoint stored as its first 96 bytes on-chain (program limit)', 'l-dim');
+  let jobIdBn = BigInt(Date.now());
+  let jobPda = null;
+  for (let i = 0; i < 6 && !jobPda; i++){
+    const [pda] = ctx.s.PublicKey.findProgramAddressSync([utf8('job'), ctx.owner.toBuffer(), u64le(jobIdBn)], ctx.programId);
+    const acc = await ctx.c.getAccountInfo(pda, 'confirmed');
+    if (!acc) jobPda = pda; else jobIdBn += 1n;
+  }
+  if (!jobPda) throw new Error('could not allocate a fresh job id');
+  const amountRaw = BigInt(Math.round(Number(bot.price) * Math.pow(10, ONCHAIN.DECIMALS)));
+  const seed = await sha256bytes('ext:' + bot.id + '|' + bot.endpoint);
+  pushLine('&gt; post_job(' + jobIdBn + ', ' + Number(bot.price).toFixed(1) + ' $WAGE) · escrow → vault PDA', 'l-sys');
+  const pr = await sendTx('post_job', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
+  pushTxLine('post_job · ESCROW LOCKED', pr);
+  return { ctx, agentPda, jobPda, jobIdBn };
 }
 async function waitSig(sig, ms){
   const c = w3conn();
