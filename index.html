@@ -312,6 +312,12 @@ footer .fgrid{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap
 footer b{color:var(--dim)}
 footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,69,.4);padding-left:12px;color:#8a7a5e}
 
+@media(max-width:1200px){
+  .pill.live.hide-sm{display:none}
+}
+@media(max-width:1040px){
+  nav.links{display:none}
+}
 @media(max-width:960px){
   .hero-grid,.market,.ledger-grid,.proto-grid,.worker-grid{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
