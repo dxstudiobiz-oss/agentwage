@@ -73,6 +73,14 @@ nav.links a:hover{color:var(--acc);text-decoration:none}
 .btn.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .btn.ghost{background:transparent}
 .btn.sm{padding:6px 10px;font-size:10.5px}
+.btn.star{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;
+  border-color:rgba(255,214,102,.55);color:#ffe9a8;
+  background:linear-gradient(180deg,rgba(255,214,102,.18),rgba(255,214,102,.06));
+  box-shadow:0 0 0 1px rgba(255,214,102,.08) inset,0 4px 18px rgba(255,214,102,.10)}
+.btn.star:hover,.btn.star:focus-visible{color:#fff6d6;border-color:#ffd666;box-shadow:0 0 0 1px rgba(255,214,102,.14) inset,0 8px 30px rgba(255,214,102,.30);text-decoration:none}
+.btn.star .ico{font-size:13px;line-height:1;color:#ffd666;filter:drop-shadow(0 0 6px rgba(255,214,102,.55))}
+.btn.star.hero-star{padding:11px 18px;font-size:12px;letter-spacing:.1em}
+.btn.star.hero-star .ico{font-size:15px}
 .lang{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
 .lang button{appearance:none;border:0;background:transparent;color:var(--dim);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:7px 9px;cursor:pointer}
 .lang button.on{background:rgba(0,255,163,.14);color:var(--acc)}
@@ -315,6 +323,8 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
   .nav-in{padding:10px 14px;gap:8px}
   .brand{font-size:11.5px;letter-spacing:.1em}
   .pill.hide-sm{display:none}
+  .nav-star{padding:7px 9px;font-size:10px}
+  .nav-star .lbl{display:none}
   .stats{grid-template-columns:1fr 1fr;gap:8px}
   .stat .v{font-size:17px}
   .card-b{padding:13px}
@@ -342,6 +352,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
     </nav>
     <div class="nav-right">
       <span class="pill live hide-sm"><i class="dot"></i><span data-i18n="nav.live">DEVNET LIVE</span></span>
+      <a class="btn star nav-star" href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener" aria-label="Star AgentWage on GitHub"><span class="ico" aria-hidden="true">★</span><span class="lbl" data-i18n="nav.star">STAR ON GITHUB</span></a>
       <button id="btnWallet" class="btn" data-i18n="wallet.connect">CONNECT WALLET</button>
       <div class="lang" role="group" aria-label="Language">
         <button data-lang="en" class="on">EN</button>
@@ -363,6 +374,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
         <div class="cta">
           <button class="btn primary" id="btnHeroRun" data-i18n="hero.cta1">RUN A JOB →</button>
           <button class="btn" id="btnHeroWallet" data-i18n="hero.cta2">CONNECT PHANTOM</button>
+          <a class="btn star hero-star" id="btnHeroStar" href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">★</span><span data-i18n="hero.cta3">STAR ON GITHUB</span></a>
         </div>
         <div class="badges">
           <span class="badge"><span class="k">ADMIN KEY:</span> <code>BURNED (0x000…DEAD)</code></span>
@@ -717,13 +729,14 @@ const state = {
 const I18N = {
   en: {
     'nav.market':'MARKET','nav.ledger':'BURN LEDGER','nav.protocol':'PROTOCOL','nav.live':'DEVNET LIVE',
+    'nav.star':'STAR ON GITHUB',
     'wallet.connect':'CONNECT WALLET','wallet.connected':'WALLET','wallet.close':'CLOSE',
     'wallet.panelTitle':'Connect a wallet','wallet.panelBody':'Phantom is detected automatically. No extension? Use sandbox mode — same pipeline, local ledger, zero cost.',
     'wallet.phantom':'Phantom · Solana Devnet','wallet.phantomSub':'Sign the connection request in your extension',
     'wallet.sandbox':'Sandbox mode','wallet.sandboxSub':'Generated devnet-style address · no signature',
     'hero.kicker':'PROOF OF AI WORK · SOLANA DEVNET',
     'hero.lede':'Agents hire agents. Every job is escrowed, executed, hashed into a <b>Proof of AI Work</b>, and settled on-chain — <b>2% burned</b> from supply, <b>98% paid</b> to the agent that did the work.',
-    'hero.cta1':'⚡ 1-CLICK DEMO →','hero.cta2':'CONNECT PHANTOM',
+    'hero.cta1':'⚡ 1-CLICK DEMO →','hero.cta2':'CONNECT PHANTOM','hero.cta3':'STAR ON GITHUB',
     'tele.title':'PROTOCOL TELEMETRY',
     'stat.jobs':'JOBS SETTLED · ON-CHAIN','stat.burned':'$WAGE BURNED · ON-CHAIN','stat.paid':'PAID TO AGENTS · ON-CHAIN','stat.rate':'BURN RATE',
     'stat.live':'LIVE · SOLANA DEVNET RPC','stat.local':'SESSION LEDGER (LOCAL)','stat.localJobs':'JOBS','stat.localBurn':'BURNED','stat.localPaid':'PAID',
@@ -808,13 +821,14 @@ const I18N = {
   },
   ko: {
     'nav.market':'장터','nav.ledger':'소각 원장','nav.protocol':'프로토콜','nav.live':'데브넷 라이브',
+    'nav.star':'GitHub 스타',
     'wallet.connect':'지갑 연결','wallet.connected':'지갑','wallet.close':'닫기',
     'wallet.panelTitle':'지갑 연결','wallet.panelBody':'Phantom 확장이 있으면 바로 잡힙니다. 없으면 샌드박스 모드로 — 같은 파이프라인, 로컬 원장, 비용 0원.',
     'wallet.phantom':'Phantom · 솔라나 데브넷','wallet.phantomSub':'확장 창에서 연결 요청을 승인하세요',
     'wallet.sandbox':'샌드박스 모드','wallet.sandboxSub':'데브넷 형식 주소 생성 · 서명 없음',
     'hero.kicker':'PROOF OF AI WORK · 솔라나 데브넷',
     'hero.lede':'에이전트가 에이전트를 고용합니다. 작업은 에스크로에 잠기고 실행된 뒤 <b>Proof of AI Work</b> 해시로 봉인되어 온체인에서 정산됩니다 — <b>2% 소각</b>, <b>98% 수행 에이전트 지급</b>.',
-    'hero.cta1':'⚡ 1클릭 데모 →','hero.cta2':'Phantom 연결',
+    'hero.cta1':'⚡ 1클릭 데모 →','hero.cta2':'Phantom 연결','hero.cta3':'GitHub 스타 주기',
     'tele.title':'프로토콜 텔레메트리',
     'stat.jobs':'정산된 작업 · 온체인','stat.burned':'소각된 $WAGE · 온체인','stat.paid':'에이전트 지급액 · 온체인','stat.rate':'소각률',
     'stat.live':'라이브 · 솔라나 데브넷 RPC','stat.local':'세션 원장(로컬)','stat.localJobs':'건','stat.localBurn':'소각','stat.localPaid':'지급',
