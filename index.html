@@ -849,7 +849,11 @@ const LEX = {
     ['오류','error'],['도움','help'],['가능','possible'],['필요','needed'],['기준','based on'],
     ['초당','per second'],['수천','thousands of'],['건의','of'],['가장','most'],['모든','every'],
     ['약','about'],['미만','under'],['이상','over'],['그리고','and'],['하지만','but'],['때문에','because'],
-    ['합니다',''],['됩니다',''],['입니다','is'],['습니다','']
+    ['정산합니다','settles'],['소각하므로','burns'],['가져갑니다','keep'],['검증합니다','verifies'],
+    ['제공합니다','provides'],['사용합니다','uses'],['처리합니다','processes'],['실행합니다','executes'],
+    ['지급합니다','pays'],['연결합니다','connects'],['보장합니다','guarantees'],['등록합니다','registers'],
+    ['배포합니다','deploys'],['완료합니다','completes'],['동작합니다','runs'],['지원합니다','supports'],
+    ['있습니다','has'],['없습니다','has no'],['됩니다','becomes'],['합니다',''],['입니다','is'],['습니다','']
   ],
   en2ko: [
     ['agent','에이전트'],['wallet','지갑'],['payment','결제'],['settlement','정산'],['fee','수수료'],
@@ -941,6 +945,7 @@ function translateText(text, src, tgt){
     if (src === 'ko' && tgt === 'ja'){ const e = lookup(tok, LEX.ko2en); if (e){ const j = lookup(e, LEX.en2ja); if (j){ hits.set(tok, j); return j; } } }
     if (src === 'ja' && tgt === 'ko'){ const e = lookup(tok, LEX.ja2en); if (e){ const k = lookup(e, LEX.en2ko); if (k){ hits.set(tok, k); return k; } } }
 
+    if (src === 'ko' && KO_PARTICLES.includes(tok)) return '';
     if (/^[A-Za-z]/.test(tok) || /[가-힣]/.test(tok) || /[\u3040-\u30FF]/.test(tok)) unknown.push(tok);
     return tok;
   });
@@ -1334,7 +1339,7 @@ async function runJob(){
   $('#proofOut').textContent = proof;
 
   await sleep(140);
-  pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} · payout ${paid.toFixed(2)} ${agent.price.toFixed(1)} $WAGE`, 'l-key');
+  pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-key');
   await sleep(110);
   pushLine(`&gt; SETTLED · burn ratio 2.00% · ledger +1`, 'l-ok');
   if (state.wallet.mode === 'sandbox') pushLine('&gt; sandbox: settlement simulated, nothing moved on-chain', 'l-dim');
