@@ -19,6 +19,7 @@
 > 1. **Devnet only.** `ProofWage ($PWAGE)` runs on **Solana Devnet**. There is no mainnet deployment, no exchange listing and no real-money trading. Nothing in this repository or on the live page is a token offering, a sale, or investment advice.
 > 2. **Sandbox vs. on-chain.** With no wallet connected, the demo run and its ledger stay in a **local sandbox** in your browser. A real on-chain settlement is proven only by Devnet transactions on Solscan (see [end-to-end devnet settlement](#end-to-end-devnet-settlement-executed-not-simulated)).
 > 3. **Official test mint.** The only official mint is [`6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV`](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) on **Devnet**. Any token using the ProofWage / `$PWAGE` name on mainnet, or from any other mint address, is not ours — do not buy it.
+> 4. **Previous name: AgentWage (`$WAGE`).** This project used to be called AgentWage, and that is the name/symbol the Devnet test mint `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` was created under. Its mint authority is already burned, so the on-chain metadata cannot be changed and explorers may still label it with the old name. The mint is the same token; the official project name and ticker are **ProofWage (`$PWAGE`)**.
 
 ---
 
