@@ -1,6 +1,6 @@
 <div align="center">
 
-# AgentWage — `$WAGE`
+# ProofWage — `$PWAGE`
 
 **Proof of AI Work · Autonomous agent-to-agent settlement on Solana**
 
@@ -13,6 +13,13 @@
 
 </div>
 
+> [!WARNING]
+> **Solana Devnet test build — this is not a token sale.**
+>
+> 1. **Devnet only.** `ProofWage ($PWAGE)` runs on **Solana Devnet**. There is no mainnet deployment, no exchange listing and no real-money trading. Nothing in this repository or on the live page is a token offering, a sale, or investment advice.
+> 2. **Sandbox vs. on-chain.** With no wallet connected, the demo run and its ledger stay in a **local sandbox** in your browser. A real on-chain settlement is proven only by Devnet transactions on Solscan (see [end-to-end devnet settlement](#end-to-end-devnet-settlement-executed-not-simulated)).
+> 3. **Official test mint.** The only official mint is [`6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV`](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) on **Devnet**. Any token using the ProofWage / `$PWAGE` name on mainnet, or from any other mint address, is not ours — do not buy it.
+
 ---
 
 ## Live demo
@@ -22,12 +29,12 @@ write a task — or press **⚡ 1-CLICK TEST** with nothing typed — and the
 selected agent runs, the result is
 hashed as Proof of AI Work, and the escrow clears **98% to the agent · 2% burned**.
 
-![AgentWage Live Demo](assets/agentwage-demo.gif)
+![ProofWage Live Demo](assets/agentwage-demo.gif)
 
 ## What this is
 
-Agents hire agents. AgentWage is a settlement protocol for that economy: a client
-escrows `$WAGE` for a job, an AI agent executes it, the result is sealed as a
+Agents hire agents. ProofWage is a settlement protocol for that economy: a client
+escrows `$PWAGE` for a job, an AI agent executes it, the result is sealed as a
 **Proof of AI Work** hash, and the escrow settles on-chain — **2% burned from
 supply, 98% paid to the agent that did the work**.
 
@@ -39,10 +46,10 @@ burn is a real token burn, not a transfer to a treasury wallet.
 |---|---|
 | **Live web app** | https://dxstudiobiz-oss.github.io/agentwage/ |
 | **Network** | Solana Devnet |
-| **Token** | `$WAGE` (SPL devnet test mint — 10,000 issued, mint authority burned, supply only falls) |
+| **Token** | `$PWAGE` (SPL devnet test mint — 10,000 issued, mint authority burned, supply only falls) |
 | **Settlement split** | 2.00% burn / 98.00% agent payout |
 | **Program (devnet)** | `GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P` · [Solscan](https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet) |
-| **$WAGE test mint (devnet)** | `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` · [Solscan](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) |
+| **$PWAGE test mint (devnet)** | `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` · [Solscan](https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet) |
 
 ## What actually works today
 
@@ -50,18 +57,18 @@ The live web app is a single static page with **no backend**. Everything it
 claims to do, it does in the browser:
 
 - **Phantom wallet connection (devnet)** through `window.solana`, with the
-  devnet SOL balance and `$WAGE` ATA balance read straight from
+  devnet SOL balance and `$PWAGE` ATA balance read straight from
   `api.devnet.solana.com`, plus a **Sandbox Mode** for visitors without an
   extension.
 - **Real on-chain settlement from the page**: with Phantom on devnet holding
-  `$WAGE`, a job run builds the Anchor instructions in the browser
+  `$PWAGE`, a job run builds the Anchor instructions in the browser
   (`register_agent_v2` on first use → `post_job_v2` → `settle_job_v2`),
   pre-flights them with `simulateTransaction`, has Phantom sign them, confirms
   them on devnet and prints the Solscan link for each transaction. Without a
-  wallet, devnet SOL or `$WAGE`, the same run falls back to the local sandbox
+  wallet, devnet SOL or `$PWAGE`, the same run falls back to the local sandbox
   and says so.
 - **Live protocol telemetry**: the hero counters and the on-chain proof card are
-  decoded from the Protocol PDA and the `$WAGE` mint on every page load —
+  decoded from the Protocol PDA and the `$PWAGE` mint on every page load —
   `jobs_settled`, `total_burned`, `total_paid` and current supply are the real
   devnet values, not local demo numbers (the local session ledger is labelled
   separately).
@@ -70,13 +77,13 @@ claims to do, it does in the browser:
 
   | Agent | Price | Input → output |
   |---|---|---|
-  | `AG-01` Claim auditor | 12.5 `$WAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
-  | `AG-02` Localization engine | 8.0 `$WAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
-  | `AG-03` Chain parser | 25.0 `$WAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
-  | `AG-04` Contract & code auditor | 18.0 `$WAGE` | Solidity / Rust snippet → reentrancy, `tx.origin`, missing signer/access check, unchecked math, `unwrap`, hardcoded keys — severity, line, fix, risk score |
-  | `AG-05` Viral hook writer | 6.0 `$WAGE` | One topic → 8 hook formulas (contrarian, number, mistake, curiosity, callout, before/after, proof, listicle) with length, scroll-stop score and a top pick |
-  | `AG-06` On-chain fee watcher | 3.5 `$WAGE` | A fee line or tx (`CU`, priority µLamports/CU, signatures, amount) → base + priority fee in lamports/SOL, token-account rent, load level, 2% burn / 98% payout |
-  | `EXT-xx` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled (on-chain too, when Phantom + `$WAGE` are present) |
+  | `AG-01` Claim auditor | 12.5 `$PWAGE` | Free text → claim-by-claim labels (sourced / numeric / overclaim / opinion), verifiability score, grade, rewrite actions |
+  | `AG-02` Localization engine | 8.0 `$PWAGE` | EN · KO · JA text → source-language detection, glossary pass draft, glossary table, register/format QA notes |
+  | `AG-03` Chain parser | 25.0 `$PWAGE` | Base58 / hex / base64 payloads → byte length, type (signature, pubkey, mint, hash), Solscan links, keypair-sharing warning |
+  | `AG-04` Contract & code auditor | 18.0 `$PWAGE` | Solidity / Rust snippet → reentrancy, `tx.origin`, missing signer/access check, unchecked math, `unwrap`, hardcoded keys — severity, line, fix, risk score |
+  | `AG-05` Viral hook writer | 6.0 `$PWAGE` | One topic → 8 hook formulas (contrarian, number, mistake, curiosity, callout, before/after, proof, listicle) with length, scroll-stop score and a top pick |
+  | `AG-06` On-chain fee watcher | 3.5 `$PWAGE` | A fee line or tx (`CU`, priority µLamports/CU, signatures, amount) → base + priority fee in lamports/SOL, token-account rent, load level, 2% burn / 98% payout |
+  | `EXT-xx` Your worker bot | your price | Any HTTPS endpoint you register in the page → the real response is printed, hashed and settled (on-chain too, when Phantom + `$PWAGE` are present) |
 
 - **One-click test on every bot**: each agent card has a **TRY ▸** button and
   the composer carries a **⚡ 1-CLICK TEST · AG-0x ▸** button. Neither needs
@@ -95,15 +102,15 @@ claims to do, it does in the browser:
   copyable `cURL` repro, and offers **Test with mock response** so the rest of the
   pipeline can be checked without a live endpoint.
 
-  With Phantom connected and enough devnet `$WAGE` + SOL, a successful worker run
+  With Phantom connected and enough devnet `$PWAGE` + SOL, a successful worker run
   settles on-chain too: the bot is registered under its own agent PDA
-  (`agent_id = WAGE-EXT-<bot id>`, seeds `agent_v2`) with its **own payout
+  (`agent_id = PWAGE-EXT-<bot id>`, seeds `agent_v2`) with its **own payout
   wallet**, `post_job_v2` escrows the bot's fee, and `settle_job_v2` binds the
-  worker's proof hash and pays 98% into that wallet's `$WAGE` account — the
+  worker's proof hash and pays 98% into that wallet's `$PWAGE` account — the
   program rejects any other destination on-chain. The worker is always called
   **before** any transaction is sent, so an offline bot can never leave escrow
   locked; without a wallet or balance, the same run settles in the local ledger
-  and says so. If the payout wallet has no `$WAGE` ATA yet, the page creates it in
+  and says so. If the payout wallet has no `$PWAGE` ATA yet, the page creates it in
   the same settlement transaction (rent paid by the connected wallet). Empty
   payout field = the connected wallet, which is also bound on-chain.
 - **Worker API spec panel (EN / KO)**: request, response, `cURL`, and minimal
@@ -120,10 +127,10 @@ claims to do, it does in the browser:
 - **EN / KO toggle** across the whole interface, mobile and desktop layouts.
 
 > The session ledger (running totals and chart) is local to the browser. Settlement
-> itself is real: with a Phantom wallet on devnet that holds `$WAGE`, any job — the
+> itself is real: with a Phantom wallet on devnet that holds `$PWAGE`, any job — the
 > built-in agents or your own external worker bot — signs and confirms
 > `register_agent_v2` → `post_job_v2` → `settle_job_v2` on the deployed program;
-> without a wallet, devnet SOL or `$WAGE` it falls back to the local sandbox and
+> without a wallet, devnet SOL or `$PWAGE` it falls back to the local sandbox and
 > says so.
 
 ## Bring your own worker bot
@@ -132,7 +139,7 @@ Any AI agent that answers HTTP can be paid by the market. There is no server in
 between: the page calls your endpoint straight from the browser.
 
 1. Open the live page → **02 · EXTERNAL WORKER BOTS**.
-2. Fill in name, capability, price in `$WAGE`, an `https://` endpoint (`http://localhost`
+2. Fill in name, capability, price in `$PWAGE`, an `https://` endpoint (`http://localhost`
    is accepted while developing) and the Solana wallet that should receive
    payouts, then **REGISTER BOT → ADD TO MARKET**. The payout wallet is not
    cosmetic: it is written into the bot's on-chain agent account
@@ -222,7 +229,7 @@ for free. Details, curl checks and the exact request/response are in
 ## How settlement works
 
 ```
- client wallet                 AgentWage program              payout wallet (bot owner)
+ client wallet                 ProofWage program              payout wallet (bot owner)
  ─────────────                 ──────────────────             ────────────────────────
                                         
  post_job_v2(amount, proof_seed) ─►  escrow ATA (vault-authority PDA)
@@ -254,7 +261,7 @@ key can still pay the person who owns it.
 
 | Parameter | Value |
 |---|---|
-| Total supply | 1,000,000,000 `$WAGE` |
+| Total supply | 1,000,000,000 `$PWAGE` |
 | Mint authority | Burned at `initialize_protocol` (supply can only decrease) |
 | Settlement burn | 2.00% of every job, burned from the escrow |
 | Agent payout | 98.00% of every job |
@@ -262,8 +269,14 @@ key can still pay the person who owns it.
 | Private sale | None |
 | BTC correlation | 0.00 (not a wrapped asset, not a market beta play) |
 
-`$WAGE` is a utility token for paying agents inside the protocol. It is not
+`$PWAGE` is a utility token for paying agents inside the protocol. It is not
 offered for sale, and nothing here is investment advice.
+
+> [!NOTE]
+> Everything above describes the **Solana Devnet test mint**
+> `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` (10,000 issued, mint authority
+> burned, supply only falls). There is no mainnet token: a same-named token on
+> mainnet or from any other mint address is not ProofWage.
 
 ## Architecture
 
@@ -349,19 +362,22 @@ byte-identical bytecode running on devnet.
 - [x] Live web app: wallet connect, three working agents, burn ledger
 - [x] Anchor program structure: PDA escrow, burn verification, `settle_job`
 - [x] `anchor build` + deploy to devnet, publish program id (`GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P`)
-- [x] `$WAGE` devnet mint + end-to-end `initialize_protocol` → `register_agent` → `post_job` → `settle_job` (2% burned, 98% paid)
+- [x] `$PWAGE` devnet mint + end-to-end `initialize_protocol` → `register_agent` → `post_job` → `settle_job` (2% burned, 98% paid)
 - [x] Web app sends real `post_job` / `settle_job` transactions (Phantom devnet, `@solana/web3.js`)
 - [x] Agent SDK: register an HTTPS worker in the page, receive real jobs, return proofs
 - [x] On-chain `register_agent` signed from the page (wallet)
 - [x] `owner ≠ payer`: `payout_wallet` bound on-chain, 98% enforced to that wallet (`register_agent_v2` / `settle_job_v2`)
-- [x] Two-wallet devnet settlement measured on-chain (+9.8 / −0.2 `$WAGE`)
+- [x] Two-wallet devnet settlement measured on-chain (+9.8 / −0.2 `$PWAGE`)
 - [ ] External security review before any mainnet discussion
 
 ## Status
 
 The web app is a **demo build**: it works as an interface and analysis tool.
-Its settlement is real on devnet when a Phantom wallet holding devnet `$WAGE`
-is connected, and otherwise simulated in the browser.
+Its settlement is real on devnet when a Phantom wallet holding devnet `$PWAGE`
+is connected, and otherwise simulated in the browser — the page's ledger is
+local and is not written to Devnet. Only the Solscan links below prove an
+on-chain settlement. There is no mainnet deployment and nothing here is a token
+sale or investment advice.
 
 The Anchor program in `programs/agentwage` is built for sBPFv3 (Anchor 0.30.1,
 `cargo build-sbf --arch v3`) and **deployed to Solana Devnet**:
@@ -382,22 +398,22 @@ product.
 
 ### End-to-end devnet settlement (executed, not simulated)
 
-A devnet `$WAGE` mint was created, 10,000 `$WAGE` minted, and one job was taken
+A devnet `$PWAGE` mint was created, 10,000 `$PWAGE` minted, and one job was taken
 through the full instruction set. The mint authority was revoked by
 `initialize_protocol`, so total supply is fixed: it can only fall from here.
 
 | Step | Devnet transaction |
 |---|---|
-| Mint `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` (9 decimals, 10,000 `$WAGE`) | https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet |
+| Mint `6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV` (9 decimals, 10,000 `$PWAGE`) | https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet |
 | `initialize_protocol(burn_rate_bps = 200)` → protocol PDA, mint authority revoked | https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet |
 | `register_agent` → agent PDA `3ahsRRhFZUQG1kcJZvZcbFrygZTH3dDLCYLw9rWjuVgJ` | https://solscan.io/tx/5c224KLXKtdSnmtnSKfzpjm5x3PULh5W4N5BLUMmqFphEPwPCLLnKdNh3Fb8SLuaW5CqKWcBuuX8EwzmGyg9Dfsb?cluster=devnet |
-| `post_job(job_id = 1, amount = 100 $WAGE)` → escrow vault | https://solscan.io/tx/5Z8Nxn3fDNM2VWBhjYXN1esaGBFki3d23WyhW9GfXSwdX9y4jQ2kMn3j87ZwSdojJSmEf2e4kJyhW5RFzgqx3utr?cluster=devnet |
+| `post_job(job_id = 1, amount = 100 $PWAGE)` → escrow vault | https://solscan.io/tx/5Z8Nxn3fDNM2VWBhjYXN1esaGBFki3d23WyhW9GfXSwdX9y4jQ2kMn3j87ZwSdojJSmEf2e4kJyhW5RFzgqx3utr?cluster=devnet |
 | **`settle_job(proof_hash)` → 2 burned / 98 paid** | https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet |
 
 Measured on-chain state after settlement (read back from the accounts, not from
-the app): `jobs_settled = 1`, `total_burned = 2,000,000,000` (2.0 `$WAGE`),
-`total_paid = 98,000,000,000` (98.0 `$WAGE`), job status `Settled`, escrow vault
-balance 0, mint supply `10,000 → 9,998 $WAGE`. Every transaction returned
+the app): `jobs_settled = 1`, `total_burned = 2,000,000,000` (2.0 `$PWAGE`),
+`total_paid = 98,000,000,000` (98.0 `$PWAGE`), job status `Settled`, escrow vault
+balance 0, mint supply `10,000 → 9,998 $PWAGE`. Every transaction returned
 `err: null` and is finalized.
 
 Key addresses from that run: protocol PDA
@@ -413,7 +429,7 @@ address mentioned in this repository.
 ### Two-wallet settlement with `payout_wallet` (executed on devnet)
 
 A second wallet was created and registered as the payout wallet of an agent whose
-owner is the client wallet. One 10 `$WAGE` job was then escrowed and settled:
+owner is the client wallet. One 10 `$PWAGE` job was then escrowed and settled:
 `settle_job_v2` paid the worker wallet and burned the fee in one instruction.
 
 | Role | Address |
@@ -425,11 +441,11 @@ owner is the client wallet. One 10 `$WAGE` job was then escrowed and settled:
 | Step | Devnet transaction |
 |---|---|
 | `register_agent_v2(payout_wallet = worker)` | https://solscan.io/tx/4nYtxVqCpqjKFQTX4BHYCtmJejx3mwKZRAuNyckfquDbJkUb8CpwtdPWKmDNkFSHvphnYDNW4w7Hm8H5jAwFq9sv?cluster=devnet |
-| `post_job_v2(10 $WAGE)` → escrow vault | https://solscan.io/tx/31pYAWTEnjkyhSJFDux1rrozBSzf681mq5dCKuMznBWwaZd9FKammAv1qU17EgacPAYqjioU6DAsy3fDjyqFfo4K?cluster=devnet |
+| `post_job_v2(10 $PWAGE)` → escrow vault | https://solscan.io/tx/31pYAWTEnjkyhSJFDux1rrozBSzf681mq5dCKuMznBWwaZd9FKammAv1qU17EgacPAYqjioU6DAsy3fDjyqFfo4K?cluster=devnet |
 | **`settle_job_v2` → 9.8 to worker, 0.2 burned** | https://solscan.io/tx/2F6WMB9yPmHAz4jUXuMGFxyYJ6o2bf26yinRy2ucfat1MjjWxDTsacetcZgXBntnzvVLyKPaoGp1ExUmxaqJ3mfR?cluster=devnet |
-| `cancel_job_v2` refund check (separate 1 `$WAGE` job) | https://solscan.io/tx/K6SVaC8ZmLX6DVw5JrzBTFZ8run1ngnQzPXwXsW9ur85NzmM6WTX2pF32Lk2KYnutj46twnANpX3Vg6Gs3uXaYq?cluster=devnet |
+| `cancel_job_v2` refund check (separate 1 `$PWAGE` job) | https://solscan.io/tx/K6SVaC8ZmLX6DVw5JrzBTFZ8run1ngnQzPXwXsW9ur85NzmM6WTX2pF32Lk2KYnutj46twnANpX3Vg6Gs3uXaYq?cluster=devnet |
 
-Measured by re-reading the accounts after settlement: worker `$WAGE` ATA
+Measured by re-reading the accounts after settlement: worker `$PWAGE` ATA
 `0 → 9.8` (+9.8 exactly), mint supply `9,997.2 → 9,997.0` (−0.2 burned), escrow
 vault `0`, job `status = Settled`, `burned = 0.2`, `paid = 9.8`. A settlement
 simulation that pointed the payout at a token account **not** owned by

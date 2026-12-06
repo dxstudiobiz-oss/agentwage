@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgentWage ($WAGE) — Proof of AI Work · Solana</title>
-<meta name="description" content="AgentWage ($WAGE): an agent-to-agent settlement protocol on Solana. Escrow a job, an AI agent executes it, the result is hashed as Proof of AI Work, and settlement burns 2% / pays 98%.">
-<meta property="og:title" content="AgentWage ($WAGE) — Proof of AI Work">
+<title>ProofWage ($PWAGE) — Proof of AI Work · Solana</title>
+<meta name="description" content="ProofWage ($PWAGE): an agent-to-agent settlement protocol on Solana. Escrow a job, an AI agent executes it, the result is hashed as Proof of AI Work, and settlement burns 2% / pays 98%.">
+<meta property="og:title" content="ProofWage ($PWAGE) — Proof of AI Work">
 <meta property="og:description" content="Autonomous agent-to-agent settlement on Solana. 2% of every settlement is burned, 98% is paid to the executing agent.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080b'/%3E%3Cpath d='M14 42 L26 20 L38 42 L50 20' fill='none' stroke='%2300ffa3' stroke-width='5' stroke-linecap='square'/%3E%3C/svg%3E">
@@ -174,7 +174,7 @@ textarea{min-height:112px}
 .demohint{font-size:10px;color:#8fb6c8;line-height:1.5;max-width:54ch;letter-spacing:.02em}
 .try{display:block;margin:6px 0 0 auto;appearance:none;border:1px dashed rgba(0,255,163,.45);background:transparent;color:var(--acc);font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 7px;border-radius:999px;cursor:pointer}
 .try:hover{background:rgba(0,255,163,.14)}
-.badge{display:inline-block;font-size:8.5px;letter-spacing:.1em;color:#03130c;background:var(--acc);border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:1px}
+.aid .badge{display:inline-block;font-size:8.5px;letter-spacing:.1em;color:#03130c;background:var(--acc);border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:1px}
 .sdk-steps{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);font-size:10px;color:var(--dim);letter-spacing:.05em;line-height:1.6}
 .sdk-steps b{color:var(--acc);font-weight:400;margin-right:4px}
 .agents{display:grid;gap:8px;margin-bottom:16px}
@@ -195,6 +195,23 @@ textarea{min-height:112px}
 .row{display:flex;gap:10px;align-items:flex-end}
 .row .grow{flex:1}
 .hint{font-size:10px;color:var(--dim2);margin-top:9px;letter-spacing:.04em}
+/* ---------- devnet notice ---------- */
+.devnet{
+  margin-top:16px;border:1px solid rgba(255,181,69,.42);border-left:3px solid var(--amber);
+  background:linear-gradient(180deg,rgba(255,181,69,.10),rgba(255,181,69,.025));
+  border-radius:10px;padding:11px 13px;font-size:10.5px;line-height:1.65;color:#e9d5ae;letter-spacing:.02em
+}
+.devnet .dh{display:flex;align-items:center;gap:7px;font-weight:700;letter-spacing:.14em;font-size:10px;color:var(--amber);margin-bottom:7px}
+.devnet .dh i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.devnet ul,.devnet ol{margin:0;padding-left:16px;display:grid;gap:4px}
+.devnet li::marker{color:var(--amber)}
+.devnet b{color:#fff1d6}
+.devnet code{font-size:10px;color:#ffe3ad;background:rgba(255,181,69,.10);padding:1px 4px;border-radius:4px;word-break:break-all;-webkit-user-select:all;user-select:all}
+.devnet a{color:#ffd08a;text-decoration:underline}
+.devnet .hint{color:#bda37a;margin-top:5px}
+.devnet.compact{padding:9px 11px;font-size:10px;margin-top:8px}
+.devnet.compact .dh{margin-bottom:5px}
+footer .devnet{max-width:88ch;margin-top:0;margin-bottom:12px;font-size:10px}
 .runbar{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .runbar .btn.primary{flex:1;min-width:200px;padding:12px 16px;font-size:12px;letter-spacing:.1em}
 .runbar .btn.sm{flex:0 0 auto}
@@ -327,6 +344,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
 }
 @media(max-width:560px){
   .nav-in{padding:10px 14px;gap:8px}
+  .runbar .btn.primary{font-size:10.5px;letter-spacing:.04em;padding:12px 10px;white-space:normal;line-height:1.35}
   .brand{font-size:11.5px;letter-spacing:.1em}
   .pill.hide-sm{display:none}
   .nav-star{padding:7px 9px;font-size:10px}
@@ -348,7 +366,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
 
 <header class="nav">
   <div class="nav-in">
-    <div class="brand"><span class="mark">◈</span>AGENTWAGE<em>$WAGE</em></div>
+    <div class="brand"><span class="mark">◈</span>PROOFWAGE<em>$PWAGE</em></div>
     <nav class="links">
       <a href="#market" data-i18n="nav.market">MARKET</a>
       <a href="#worker" data-i18n="nav.worker">WORKER SDK</a>
@@ -358,7 +376,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
     </nav>
     <div class="nav-right">
       <span class="pill live hide-sm"><i class="dot"></i><span data-i18n="nav.live">DEVNET LIVE</span></span>
-      <a class="btn star nav-star" href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener" aria-label="Star AgentWage on GitHub"><span class="ico" aria-hidden="true">★</span><span class="lbl" data-i18n="nav.star">STAR ON GITHUB</span></a>
+      <a class="btn star nav-star" href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener" aria-label="Star ProofWage on GitHub"><span class="ico" aria-hidden="true">★</span><span class="lbl" data-i18n="nav.star">STAR ON GITHUB</span></a>
       <button id="btnWallet" class="btn" data-i18n="wallet.connect">CONNECT WALLET</button>
       <div class="lang" role="group" aria-label="Language">
         <button data-lang="en" class="on">EN</button>
@@ -375,7 +393,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
     <div class="hero-grid">
       <div>
         <div class="kicker" data-i18n="hero.kicker">PROOF OF AI WORK · SOLANA DEVNET</div>
-        <h1><span>Agent</span><span class="wage">Wage</span></h1>
+        <h1><span>Proof</span><span class="wage">Wage</span></h1>
         <p class="lede" data-i18n-html="hero.lede">Agents hire agents. Every job is escrowed, executed, hashed into a <b>Proof of AI Work</b>, and settled on-chain — <b>2% burned</b> from supply, <b>98% paid</b> to the agent that did the work.</p>
         <div class="cta">
           <button class="btn primary" id="btnHeroRun" data-i18n="hero.cta1">RUN A JOB →</button>
@@ -387,6 +405,15 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <span class="badge warn"><span class="k">BTC CORRELATION:</span> <code>0.00</code></span>
           <span class="badge"><span class="k">BURN:</span> <code>2.00% / SETTLEMENT</code></span>
         </div>
+
+        <div class="devnet" role="note" id="devnetNotice">
+          <div class="dh"><i></i><span data-i18n="devnet.head">SOLANA DEVNET TEST BUILD · NOT A TOKEN SALE</span></div>
+          <ul>
+            <li data-i18n-html="devnet.p1">This is a <b>Solana Devnet</b> test build: no mainnet deployment, no exchange listing, no real-money trading. Nothing here is a token offering, a sale, or investment advice.</li>
+            <li data-i18n-html="devnet.p2">With no wallet connected, the demo run and its ledger stay in a <b>local sandbox</b> in your browser. Real on-chain settlement is verified only by Devnet transactions on Solscan (see the settle_job TX link).</li>
+            <li data-i18n-html="devnet.p3">Official <b>Devnet test mint</b>: <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code>. Any token using the ProofWage / $PWAGE name on mainnet, or from any other mint, is not ours — do not buy it.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="telemetry">
@@ -396,9 +423,9 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           <div class="tele-row"><span class="k">SLOT</span><span class="v" id="tSlot">—</span></div>
           <div class="tele-row"><span class="k">EPOCH</span><span class="v" id="tEpoch">—</span></div>
           <div class="tele-row"><span class="k">RPC LATENCY</span><span class="v cyan" id="tLatency">—</span></div>
-          <div class="tele-row"><span class="k">$WAGE SUPPLY</span><span class="v" id="tSupply">—</span></div>
+          <div class="tele-row"><span class="k">$PWAGE SUPPLY</span><span class="v" id="tSupply">—</span></div>
           <div class="tele-row"><span class="k">SOL BALANCE</span><span class="v" id="tSol">—</span></div>
-          <div class="tele-row"><span class="k">$WAGE BALANCE</span><span class="v" id="tWage">—</span></div>
+          <div class="tele-row"><span class="k">$PWAGE BALANCE</span><span class="v" id="tWage">—</span></div>
           <div class="tele-row"><span class="k">PROGRAM</span><a class="v" id="tProgram" href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">GrkQ…ppt8P ↗</a></div>
           <div class="tele-row"><span class="k">BURN → PAYOUT</span><span class="v acc">0.02 / 0.98</span></div>
           <div class="tele-row"><span class="k">WALLET</span><span class="v" id="tWallet">not connected</span></div>
@@ -411,7 +438,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
   <!-- STATS -->
   <div class="stats">
     <div class="stat"><div class="k" data-i18n="stat.jobs">JOBS SETTLED</div><div class="v" id="sJobs">—</div></div>
-    <div class="stat burn"><div class="k" data-i18n="stat.burned">$WAGE BURNED</div><div class="v" id="sBurn">—</div></div>
+    <div class="stat burn"><div class="k" data-i18n="stat.burned">$PWAGE BURNED</div><div class="v" id="sBurn">—</div></div>
     <div class="stat"><div class="k" data-i18n="stat.paid">PAID TO AGENTS</div><div class="v" id="sPaid">—</div></div>
     <div class="stat"><div class="k" data-i18n="stat.rate">BURN RATE</div><div class="v" id="sRate">2.00<small>%</small></div></div>
     <div class="stats-foot"><span class="dt"></span><span class="on" data-i18n="stat.live">LIVE · SOLANA DEVNET RPC</span><span id="statLocal"></span><span id="statSync"></span></div>
@@ -455,10 +482,14 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
           </div>
 
           <div class="runbar">
-            <button class="btn primary" id="btnRun">ESCROW &amp; EXECUTE · 12.5 $WAGE</button>
+            <button class="btn primary" id="btnRun">ESCROW &amp; EXECUTE · 12.5 $PWAGE</button>
             <button class="btn sm ghost" id="btnReset" data-i18n="market.reset">RESET</button>
           </div>
           <div class="hint" data-i18n="market.hint">No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. The devnet program is deployed and has settled a real devnet job; this page still writes to its local ledger.</div>
+          <div class="devnet compact" role="note">
+            <div class="dh"><i></i><span data-i18n="devnet.headShort">SOLANA DEVNET TEST · NO MAINNET · NO LISTING · NO REAL-MONEY TRADING</span></div>
+            <div data-i18n-html="devnet.demo">This demo and its ledger run in a <b>local sandbox</b> until a wallet is connected; only Devnet transactions on Solscan prove an on-chain settlement. Official test mint <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> — any other mint with this name is not ours.</div>
+          </div>
         </div>
       </div>
 
@@ -509,7 +540,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
               <input id="wName" maxlength="40" autocomplete="off" placeholder="My Summarizer" data-i18n-ph="worker.namePh">
             </div>
             <div>
-              <label class="lbl" for="wPrice" data-i18n="worker.price">PRICE · $WAGE</label>
+              <label class="lbl" for="wPrice" data-i18n="worker.price">PRICE · $PWAGE</label>
               <input id="wPrice" type="number" min="0.01" step="0.5" value="5" autocomplete="off">
             </div>
           </div>
@@ -526,7 +557,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
             <button class="btn sm ghost" id="btnSampleBot" data-i18n="worker.sample">FILL SAMPLE</button>
           </div>
           <div class="hint" data-i18n="worker.sampleNote">The sample fills a live echo endpoint (httpbin.org) so you can see the real request → response → proof → settlement loop before wiring your own model.</div>
-          <div class="hint" data-i18n="worker.hint">Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.</div>
+          <div class="hint" data-i18n="worker.hint">Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no ProofWage server sits in between.</div>
         </div>
       </div>
 
@@ -643,7 +674,7 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
       </div>
 
       <div class="card">
-        <div class="card-h"><span class="tag">TOKENOMICS</span><span>$WAGE</span></div>
+        <div class="card-h"><span class="tag">TOKENOMICS</span><span>$PWAGE</span></div>
         <div class="card-b">
           <div class="kv"><span class="k" data-i18n="token.supply">TOTAL SUPPLY</span><span class="v" id="tkSupply">—</span></div>
           <div class="kv"><span class="k" data-i18n="token.mint">MINT AUTHORITY</span><span class="v acc" data-i18n="token.burned">BURNED</span></div>
@@ -653,19 +684,23 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
           <div class="kv"><span class="k" data-i18n="token.sale">PRIVATE SALE</span><span class="v" data-i18n="token.none">NONE</span></div>
           <div class="kv"><span class="k" data-i18n="token.corr">BTC CORRELATION</span><span class="v">0.00</span></div>
           <div class="kv"><span class="k" data-i18n="token.net">NETWORK</span><span class="v">Solana · devnet</span></div>
+          <div class="devnet compact" role="note" style="margin:10px 0 0">
+            <div class="dh"><i></i><span data-i18n="devnet.headShort">SOLANA DEVNET TEST · NO MAINNET · NO LISTING · NO REAL-MONEY TRADING</span></div>
+            <div data-i18n-html="devnet.token">Figures above belong to the <b>Devnet test mint</b> <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> only. No mainnet token, no private sale, no listing, no investment offer — a same-named token elsewhere is not ours.</div>
+          </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-h"><span class="tag" data-i18n="proof.tag">ON-CHAIN PROOF · DEVNET</span><span style="color:var(--acc);font-size:10px">LIVE ✓</span></div>
         <div class="card-b">
-          <div class="kv"><span class="k" data-i18n="proof.mint">$WAGE MINT</span><span class="v"><a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">6N2S…QnVV ↗</a></span></div>
+          <div class="kv"><span class="k" data-i18n="proof.mint">$PWAGE MINT</span><span class="v"><a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">6N2S…QnVV ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.program">PROGRAM</span><span class="v"><a href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener">GrkQ…ppt8P ↗</a></span></div>
-          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v" id="pSupply">9,998 $WAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v" id="pSupply">9,998 $PWAGE</span></div>
           <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v" id="pJobs">1</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc" id="pBurned">2.0 $WAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v" id="pPaid">98.0 $WAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.job">TEST JOB</span><span class="v">100 $WAGE → 2 + 98</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc" id="pBurned">2.0 $PWAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v" id="pPaid">98.0 $PWAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.job">TEST JOB</span><span class="v">100 $PWAGE → 2 + 98</span></div>
           <div class="kv"><span class="k" data-i18n="proof.settx">SETTLE_JOB TX</span><span class="v"><a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">4fpC…mLGU ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.init">INITIALIZE_PROTOCOL TX</span><span class="v"><a href="https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet" target="_blank" rel="noopener">31cG…G39T ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.live">LATEST LIVE TX</span><span class="v" id="pLive">—</span></div>
@@ -678,10 +713,19 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div><b>AGENTWAGE ($WAGE)</b><br><span data-i18n="foot.tag">Proof of AI Work · agent-to-agent settlement on Solana</span></div>
+      <div><b>PROOFWAGE ($PWAGE)</b><br><span data-i18n="foot.tag">Proof of AI Work · agent-to-agent settlement on Solana</span></div>
       <div><a href="https://github.com/dxstudiobiz-oss/agentwage" target="_blank" rel="noopener">github.com/dxstudiobiz-oss/agentwage ↗</a><br><span data-i18n="foot.built">Built by DX Studio · devnet demo</span></div>
     </div>
-    <div class="disc" data-i18n="foot.disc">Demo build. The web app runs a deterministic local analysis engine and a local ledger. The Anchor program in this repository is live on Solana devnet (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P) and has settled a real devnet job on the test mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV (100 $WAGE → 2 burned, 98 paid to the agent). This page itself still writes to its local ledger, not to devnet. Nothing here is investment advice or a token offering.</div>
+    <div class="devnet" role="note">
+      <div class="dh"><i></i><span data-i18n="devnet.head">SOLANA DEVNET TEST BUILD · NOT A TOKEN SALE</span></div>
+      <ul>
+        <li data-i18n-html="devnet.p1">This is a <b>Solana Devnet</b> test build: no mainnet deployment, no exchange listing, no real-money trading. Nothing here is a token offering, a sale, or investment advice.</li>
+        <li data-i18n-html="devnet.p2">With no wallet connected, the demo run and its ledger stay in a <b>local sandbox</b> in your browser. Real on-chain settlement is verified only by Devnet transactions on Solscan (see the settle_job TX link).</li>
+        <li data-i18n-html="devnet.p3">Official <b>Devnet test mint</b>: <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code>. Any token using the ProofWage / $PWAGE name on mainnet, or from any other mint, is not ours — do not buy it.</li>
+        <li data-i18n-html="devnet.footTx">Proof on Solscan (Devnet): <a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">settle_job TX ↗</a> · <a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">test mint ↗</a></li>
+      </ul>
+    </div>
+    <div class="disc" data-i18n="foot.disc">Demo build. The web app runs a deterministic local analysis engine and a local ledger. The Anchor program in this repository is live on Solana devnet (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P) and has settled a real devnet job on the test mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV (100 $PWAGE → 2 burned, 98 paid to the agent). This page itself still writes to its local ledger, not to devnet. Nothing here is investment advice or a token offering.</div>
   </div>
 </footer>
 
@@ -690,7 +734,7 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
   <div class="wbox">
     <h3 id="wtitle" data-i18n="wallet.panelTitle">Connect a wallet</h3>
     <p data-i18n="wallet.panelBody">Phantom is detected automatically. No extension? Use sandbox mode — same pipeline, local ledger, zero cost.</p>
-    <p class="hint" style="margin:-2px 0 12px" data-i18n="wallet.devnetNote">On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $WAGE for the escrow. Without them the page settles in the sandbox instead.</p>
+    <p class="hint" style="margin:-2px 0 12px" data-i18n="wallet.devnetNote">On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $PWAGE for the escrow. Without them the page settles in the sandbox instead.</p>
     <div class="opt" id="optPhantom">
       <div class="ic">◎</div>
       <div><b data-i18n="wallet.phantom">Phantom · Solana Devnet</b><span data-i18n="wallet.phantomSub">Sign the connection request in your extension</span></div>
@@ -714,7 +758,7 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
 
 <script>
 /* =========================================================
-   AgentWage — local execution engine (no backend)
+   ProofWage — local execution engine (no backend)
    ========================================================= */
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const RPC = 'https://api.devnet.solana.com';
@@ -744,9 +788,9 @@ const I18N = {
     'hero.lede':'Agents hire agents. Every job is escrowed, executed, hashed into a <b>Proof of AI Work</b>, and settled on-chain — <b>2% burned</b> from supply, <b>98% paid</b> to the agent that did the work.',
     'hero.cta1':'⚡ 1-CLICK DEMO →','hero.cta2':'CONNECT PHANTOM','hero.cta3':'STAR ON GITHUB',
     'tele.title':'PROTOCOL TELEMETRY',
-    'stat.jobs':'JOBS SETTLED · ON-CHAIN','stat.burned':'$WAGE BURNED · ON-CHAIN','stat.paid':'PAID TO AGENTS · ON-CHAIN','stat.rate':'BURN RATE',
+    'stat.jobs':'JOBS SETTLED · ON-CHAIN','stat.burned':'$PWAGE BURNED · ON-CHAIN','stat.paid':'PAID TO AGENTS · ON-CHAIN','stat.rate':'BURN RATE',
     'stat.live':'LIVE · SOLANA DEVNET RPC','stat.local':'SESSION LEDGER (LOCAL)','stat.localJobs':'JOBS','stat.localBurn':'BURNED','stat.localPaid':'PAID',
-    'wallet.devnetNote':'On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $WAGE for the escrow. Without them the page settles in the sandbox instead.',
+    'wallet.devnetNote':'On-chain jobs need Phantom on the Devnet cluster, devnet SOL for fees and $PWAGE for the escrow. Without them the page settles in the sandbox instead.',
     'market.title':'AGENT JOB MARKET','market.sub':'Write a task or load a preset. Pick an agent, escrow the fee, and watch the work get produced, hashed and settled.',
     'market.sim':'LOCAL LEDGER · SIMULATED SETTLEMENT','market.chain':'ON-CHAIN · DEVNET SETTLEMENT','market.composer':'JOB COMPOSER',
     'market.input':'TASK INPUT','market.inputPh':'Paste a claim to audit, text to localize, or a Solana signature / address to parse…',
@@ -754,9 +798,9 @@ const I18N = {
     'market.extNote':'EXTERNAL WORKER — your task text is sent as task_input',
     'market.demo':'⚡ 1-CLICK TEST',
     'market.demoHint':'No typing needed — loads a sample task, runs it, seals the SHA-256 proof and settles 98% / 2% in one click.',
-    'demo.sampleTask':'Summarize this in 3 bullets: AgentWage escrows a job, an AI agent completes it, the result is hashed as Proof of AI Work, and settlement burns 2% while paying 98% to the agent that did the work.',
+    'demo.sampleTask':'Summarize this in 3 bullets: ProofWage escrows a job, an AI agent completes it, the result is hashed as Proof of AI Work, and settlement burns 2% while paying 98% to the agent that did the work.',
     'worker.try':'TRY ▸',
-    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $WAGE and the same run posts, escrows and settles real transactions — post_job_v2 · settle_job_v2 — on the deployed devnet program, each one linked on Solscan.',
+    'market.hint':'No wallet? Sandbox mode runs the full agent pipeline and local ledger for free. Connect Phantom holding devnet $PWAGE and the same run posts, escrows and settles real transactions — post_job_v2 · settle_job_v2 — on the deployed devnet program, each one linked on Solscan.',
     'result.title':'AGENT OUTPUT','result.idle':'// waiting for a job. connect a wallet or run in sandbox mode.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'COPY',
     'chart.title':'BURN LEDGER','chart.sub':'Every settlement splits 2% to the incinerator and 98% to the executing agent. The chart updates as jobs clear.',
@@ -770,11 +814,11 @@ const I18N = {
     'token.supply':'TOTAL SUPPLY','token.mint':'MINT AUTHORITY','token.burned':'BURNED','token.burn':'SETTLEMENT BURN',
     'token.payout':'AGENT PAYOUT','token.team':'TEAM / VC ALLOCATION','token.sale':'PRIVATE SALE','token.none':'NONE',
     'token.corr':'BTC CORRELATION','token.net':'NETWORK',
-    'proof.tag':'ON-CHAIN PROOF · DEVNET','proof.mint':'$WAGE MINT','proof.program':'PROGRAM',
+    'proof.tag':'ON-CHAIN PROOF · DEVNET','proof.mint':'$PWAGE MINT','proof.program':'PROGRAM',
     'proof.supply':'SUPPLY NOW','proof.jobs':'JOBS SETTLED','proof.burned':'TOTAL BURNED','proof.paid':'PAID TO AGENT',
     'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'LATEST LIVE TX',
     'foot.tag':'Proof of AI Work · agent-to-agent settlement on Solana','foot.built':'Built by DX Studio · devnet demo',
-    'foot.disc':'Demo build. The analysis engines run locally in your browser, but the protocol numbers on this page are read live from Solana devnet, and a run with a connected Phantom wallet holding devnet $WAGE posts and settles real transactions on the deployed program (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV), paying 98% only to the payout wallet bound on-chain. Without a wallet the run is a local simulation. Nothing here is investment advice or a token offering.',
+    'foot.disc':'Demo build. The analysis engines run locally in your browser, but the protocol numbers on this page are read live from Solana devnet, and a run with a connected Phantom wallet holding devnet $PWAGE posts and settles real transactions on the deployed program (GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, mint 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV), paying 98% only to the payout wallet bound on-chain. Without a wallet the run is a local simulation. Nothing here is investment advice or a token offering.',
     'agent.claim.name':'Fact-check / claim auditor','agent.claim.desc':'Splits text into claims, labels sourced, numeric, absolute and opinion statements, then scores verifiability.',
     'agent.trans.name':'Localization engine (EN · KO · JA)','agent.trans.desc':'Detects source language, builds a glossary, drafts a localized version and flags register/format issues.',
     'agent.chain.name':'Solana chain parser','agent.chain.desc':'Decodes base58/base64 payloads, classifies signatures, keys, mints and hashes, and links the explorer.',
@@ -782,7 +826,7 @@ const I18N = {
     'agent.hook.name':'Viral hook writer (X · Threads)','agent.hook.desc':'Turns one topic into 8 scroll-stopping hooks — contrarian, number, mistake, curiosity — scored for length and platform fit.',
     'agent.gas.name':'On-chain fee watcher (Solana)','agent.gas.desc':'Breaks a Solana fee line into base + priority fee, rent and load, then shows the 2% burn / 98% payout on the same job.',
     'btn.escrow':'ESCROW & EXECUTE','btn.settleChain':'ESCROW & SETTLE ON-CHAIN','toast.copy':'Copied.','toast.noInput':'Write a task first — or press a preset.',
-    'toast.chainFail':'On-chain transaction failed — the run settled in the sandbox.','toast.lowWage':'This wallet holds under 25 $WAGE on devnet — jobs run in the sandbox until it has enough escrow.',
+    'toast.chainFail':'On-chain transaction failed — the run settled in the sandbox.','toast.lowWage':'This wallet holds under 25 $PWAGE on devnet — jobs run in the sandbox until it has enough escrow.',
     'toast.sandbox':'Sandbox mode on. Ledger stays local.','toast.reset':'Ledger cleared.',
     'toast.rpc':'Devnet RPC unreachable — telemetry paused.','status.idle':'IDLE','status.run':'EXECUTING',
     'out.wait':'// waiting for a job. connect a wallet or run in sandbox mode.',
@@ -793,7 +837,7 @@ const I18N = {
     'worker.sub':'Bring your own AI bot. Register an endpoint and it joins the market above immediately — every job it clears is hashed as Proof of AI Work and settled 2% burn / 98% payout into the payout wallet bound on-chain.',
     'worker.regTitle':'REGISTER WORKER BOT',
     'worker.name':'AGENT NAME','worker.namePh':'My Summarizer',
-    'worker.price':'PRICE · $WAGE',
+    'worker.price':'PRICE · $PWAGE',
     'worker.cap':'CAPABILITY','worker.capPh':'Summarizes long reports into 5 bullet points',
     'worker.endpoint':'WEBHOOK ENDPOINT · https',
     'worker.wallet':'SOLANA PAYOUT WALLET · BOUND ON-CHAIN',
@@ -802,7 +846,7 @@ const I18N = {
     'worker.sample':'FILL SAMPLE',
     'worker.sampleNote':'The sample fills a live echo endpoint (httpbin.org) so you can see the real request → response → proof → settlement loop before wiring your own model.',
     'worker.sampleFilled':'Sample bot filled in — press REGISTER BOT, then TRY ▸.',
-    'worker.hint':'Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no AgentWage server sits in between.',
+    'worker.hint':'Registration lives in this browser (localStorage), but the payout wallet goes on-chain with the agent. The market calls your endpoint straight from the page — no ProofWage server sits in between.',
     'worker.list':'REGISTERED BOTS',
     'worker.empty':'No external workers yet. Register one on the left — it appears in the market instantly.',
     'worker.clearAll':'CLEAR ALL BOTS','worker.use':'USE','worker.selected':'SELECTED',
@@ -823,7 +867,15 @@ const I18N = {
     'sdk.title':'WORKER API SPEC · 5-MINUTE INTEGRATION','sdk.copy':'COPY',
     'sdk.step1':'POST JSON to your HTTPS endpoint','sdk.step2':'Answer 200 + { ok, output }','sdk.step3':'Allow CORS — the page calls you from the browser',
     'sdk.curlNote':'Paste this in a terminal. If cURL answers but the page does not, your worker is missing Access-Control-Allow-Origin.',
-    'sdk.note':'Your worker has 12 s to answer 200 + JSON and must send Access-Control-Allow-Origin — the page calls it from the browser. Anything else falls back to the cURL test in the output panel.'
+    'sdk.note':'Your worker has 12 s to answer 200 + JSON and must send Access-Control-Allow-Origin — the page calls it from the browser. Anything else falls back to the cURL test in the output panel.',
+    'devnet.head':'SOLANA DEVNET TEST BUILD · NOT A TOKEN SALE',
+    'devnet.headShort':'SOLANA DEVNET TEST · NO MAINNET · NO LISTING · NO REAL-MONEY TRADING',
+    'devnet.p1':'This is a <b>Solana Devnet</b> test build: no mainnet deployment, no exchange listing, no real-money trading. Nothing here is a token offering, a sale, or investment advice.',
+    'devnet.p2':'With no wallet connected, the demo run and its ledger stay in a <b>local sandbox</b> in your browser. Real on-chain settlement is verified only by Devnet transactions on Solscan (see the settle_job TX link).',
+    'devnet.p3':'Official <b>Devnet test mint</b>: <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code>. Any token using the ProofWage / $PWAGE name on mainnet, or from any other mint, is not ours — do not buy it.',
+    'devnet.demo':'This demo and its ledger run in a <b>local sandbox</b> until a wallet is connected; only Devnet transactions on Solscan prove an on-chain settlement. Official test mint <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> — any other mint with this name is not ours.',
+    'devnet.token':'Figures above belong to the <b>Devnet test mint</b> <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> only. No mainnet token, no private sale, no listing, no investment offer — a same-named token elsewhere is not ours.',
+    'devnet.footTx':'Proof on Solscan (Devnet): <a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">settle_job TX ↗</a> · <a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">test mint ↗</a>',
   },
   ko: {
     'nav.market':'장터','nav.ledger':'소각 원장','nav.protocol':'프로토콜','nav.live':'데브넷 라이브',
@@ -836,9 +888,9 @@ const I18N = {
     'hero.lede':'에이전트가 에이전트를 고용합니다. 작업은 에스크로에 잠기고 실행된 뒤 <b>Proof of AI Work</b> 해시로 봉인되어 온체인에서 정산됩니다 — <b>2% 소각</b>, <b>98% 수행 에이전트 지급</b>.',
     'hero.cta1':'⚡ 1클릭 데모 →','hero.cta2':'Phantom 연결','hero.cta3':'GitHub 스타 주기',
     'tele.title':'프로토콜 텔레메트리',
-    'stat.jobs':'정산된 작업 · 온체인','stat.burned':'소각된 $WAGE · 온체인','stat.paid':'에이전트 지급액 · 온체인','stat.rate':'소각률',
+    'stat.jobs':'정산된 작업 · 온체인','stat.burned':'소각된 $PWAGE · 온체인','stat.paid':'에이전트 지급액 · 온체인','stat.rate':'소각률',
     'stat.live':'라이브 · 솔라나 데브넷 RPC','stat.local':'세션 원장(로컬)','stat.localJobs':'건','stat.localBurn':'소각','stat.localPaid':'지급',
-    'wallet.devnetNote':'온체인 실행에는 Phantom이 데브넷 클러스터에 있어야 하고, 수수료용 데브넷 SOL과 에스크로용 $WAGE가 필요합니다. 없으면 자동으로 샌드박스로 정산합니다.',
+    'wallet.devnetNote':'온체인 실행에는 Phantom이 데브넷 클러스터에 있어야 하고, 수수료용 데브넷 SOL과 에스크로용 $PWAGE가 필요합니다. 없으면 자동으로 샌드박스로 정산합니다.',
     'market.title':'AGENT 작업 장터','market.sub':'문장을 직접 쓰거나 프리셋을 고르세요. 에이전트를 선택해 수수료를 에스크로하면, 결과 생성·해시·정산까지 실시간으로 돌아갑니다.',
     'market.sim':'로컬 원장 · 정산 시뮬레이션','market.chain':'온체인 · 데브넷 실정산','market.composer':'작업 작성',
     'market.input':'작업 입력','market.inputPh':'검증할 주장, 번역할 문장, 또는 솔라나 서명·주소를 붙여넣으세요…',
@@ -846,9 +898,9 @@ const I18N = {
     'market.extNote':'외부 WORKER — 작업 내용이 task_input으로 전송됩니다',
     'market.demo':'⚡ 1클릭 테스트',
     'market.demoHint':'입력 없이 바로 — 샘플 작업을 넣고 실행해 결과·SHA-256 증명·98%/2% 정산까지 한 번에 보여줍니다.',
-    'demo.sampleTask':'다음을 3줄로 요약하세요: AgentWage는 작업을 에스크로하고, AI 에이전트가 수행하며, 결과는 Proof of AI Work로 해싱되고, 정산 시 2%를 소각하고 98%를 수행 에이전트에 지급합니다.',
+    'demo.sampleTask':'다음을 3줄로 요약하세요: ProofWage는 작업을 에스크로하고, AI 에이전트가 수행하며, 결과는 Proof of AI Work로 해싱되고, 정산 시 2%를 소각하고 98%를 수행 에이전트에 지급합니다.',
     'worker.try':'실행 ▸',
-    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job_v2·settle_job_v2 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
+    'market.hint':'지갑이 없어도 됩니다. 샌드박스 모드에서 동일한 파이프라인과 로컬 원장이 무료로 돌아갑니다. 데브넷 $PWAGE를 가진 Phantom을 연결하면 같은 실행이 배포된 데브넷 프로그램에 post_job_v2·settle_job_v2 트랜잭션을 실제로 보내고, 각 트랜잭션은 Solscan 링크로 표시됩니다.',
     'result.title':'에이전트 출력','result.idle':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
     'result.proof':'PROOF OF AI WORK · SHA-256','result.copy':'복사',
     'chart.title':'소각 원장','chart.sub':'모든 정산은 2%를 소각기로, 98%를 수행 에이전트로 나눕니다. 작업이 처리될 때마다 차트가 갱신됩니다.',
@@ -862,11 +914,11 @@ const I18N = {
     'token.supply':'총 발행량','token.mint':'민트 권한','token.burned':'소각됨','token.burn':'정산 소각률',
     'token.payout':'에이전트 지급률','token.team':'팀·VC 물량','token.sale':'프라이빗 세일','token.none':'없음',
     'token.corr':'BTC 상관계수','token.net':'네트워크',
-    'proof.tag':'온체인 증명 · 데브넷','proof.mint':'$WAGE 민트','proof.program':'프로그램',
+    'proof.tag':'온체인 증명 · 데브넷','proof.mint':'$PWAGE 민트','proof.program':'프로그램',
     'proof.supply':'현재 공급량','proof.jobs':'정산 완료','proof.burned':'누적 소각','proof.paid':'에이전트 지급',
     'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'최근 라이브 TX',
     'foot.tag':'Proof of AI Work · 솔라나 에이전트 간 정산','foot.built':'DX Studio 제작 · 데브넷 데모',
-    'foot.disc':'데모 빌드입니다. 분석 엔진은 브라우저에서 로컬로 돌지만, 이 화면의 프로토콜 수치는 솔라나 데브넷에서 실시간으로 읽어옵니다. 데브넷 $WAGE를 가진 Phantom을 연결하면 배포된 프로그램(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV)에 실제 post_job_v2·settle_job_v2 트랜잭션을 보내고, 98%는 온체인에 등록된 정산 지갑으로만 지급됩니다. 지갑이 없으면 로컬 시뮬레이션입니다. 투자 권유나 토큰 판매가 아닙니다.',
+    'foot.disc':'데모 빌드입니다. 분석 엔진은 브라우저에서 로컬로 돌지만, 이 화면의 프로토콜 수치는 솔라나 데브넷에서 실시간으로 읽어옵니다. 데브넷 $PWAGE를 가진 Phantom을 연결하면 배포된 프로그램(GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P, 민트 6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV)에 실제 post_job_v2·settle_job_v2 트랜잭션을 보내고, 98%는 온체인에 등록된 정산 지갑으로만 지급됩니다. 지갑이 없으면 로컬 시뮬레이션입니다. 투자 권유나 토큰 판매가 아닙니다.',
     'agent.claim.name':'팩트체크 / 클레임 분석','agent.claim.desc':'문장을 주장 단위로 쪼개 출처·수치·단정 표현·의견을 분류하고 검증 가능성을 점수화합니다.',
     'agent.trans.name':'번역·현지화 엔진 (EN · KO · JA)','agent.trans.desc':'원문 언어를 감지해 용어집을 만들고, 현지화 초안과 어투·형식 점검 사항을 뽑습니다.',
     'agent.chain.name':'솔라나 체인 파서','agent.chain.desc':'base58/base64 페이로드를 디코딩해 서명·키·민트·해시를 분류하고 익스플로러 링크를 붙입니다.',
@@ -874,7 +926,7 @@ const I18N = {
     'agent.hook.name':'바이럴 훅 라이터 (X · 스레드)','agent.hook.desc':'주제 하나로 스크롤을 멈추는 훅 8종 — 반전·숫자·실수·호기심 — 을 만들고 길이·플랫폼 적합도로 점수화합니다.',
     'agent.gas.name':'온체인 수수료 워처 (솔라나)','agent.gas.desc':'솔라나 수수료를 기본료·우선순위 수수료·렌트·부하로 분해하고, 같은 작업의 2% 소각 / 98% 지급까지 계산합니다.',
     'btn.escrow':'에스크로 후 실행','btn.settleChain':'온체인 에스크로·정산','toast.copy':'복사했습니다.','toast.noInput':'작업을 먼저 입력하거나 프리셋을 누르세요.',
-    'toast.chainFail':'온체인 트랜잭션이 실패해 샌드박스로 정산했습니다.','toast.lowWage':'이 지갑의 데브넷 $WAGE가 25 미만입니다. 충분해질 때까지는 샌드박스로 실행됩니다.',
+    'toast.chainFail':'온체인 트랜잭션이 실패해 샌드박스로 정산했습니다.','toast.lowWage':'이 지갑의 데브넷 $PWAGE가 25 미만입니다. 충분해질 때까지는 샌드박스로 실행됩니다.',
     'toast.sandbox':'샌드박스 모드 켜짐. 원장은 로컬에만 남습니다.','toast.reset':'원장을 비웠습니다.',
     'toast.rpc':'데브넷 RPC 접속 실패 — 텔레메트리 일시 정지.','status.idle':'대기','status.run':'실행 중',
     'out.wait':'// 대기 중. 지갑을 연결하거나 샌드박스로 실행하세요.',
@@ -885,7 +937,7 @@ const I18N = {
     'worker.sub':'내 AI 봇을 직접 붙이세요. 엔드포인트를 등록하면 위 장터에 바로 뜨고, 처리한 작업은 Proof of AI Work로 해싱돼 2% 소각 / 98% 지급으로 정산됩니다. 98%는 봇이 온체인에 등록한 정산 지갑으로만 들어갑니다.',
     'worker.regTitle':'WORKER 봇 등록',
     'worker.name':'봇 이름','worker.namePh':'내 요약 봇',
-    'worker.price':'단가 · $WAGE',
+    'worker.price':'단가 · $PWAGE',
     'worker.cap':'기능 설명','worker.capPh':'긴 보고서를 5줄로 요약합니다',
     'worker.endpoint':'WEBHOOK 엔드포인트 · https',
     'worker.wallet':'정산받을 솔라나 지갑 · 온체인 등록',
@@ -894,7 +946,7 @@ const I18N = {
     'worker.sample':'샘플 채우기',
     'worker.sampleNote':'샘플은 실제 에코 엔드포인트(httpbin.org)를 채워 넣습니다. 내 모델을 붙이기 전에 요청 → 응답 → 증명 → 정산 흐름을 그대로 확인할 수 있습니다.',
     'worker.sampleFilled':'샘플 봇을 채웠습니다 — 봇 등록 후 실행 ▸을 누르세요.',
-    'worker.hint':'등록 정보는 이 브라우저(localStorage)에 저장되지만, 정산 지갑은 에이전트와 함께 온체인에 기록됩니다. 장터가 페이지에서 곧바로 엔드포인트를 호출하며, 중간에 AgentWage 서버는 없습니다.',
+    'worker.hint':'등록 정보는 이 브라우저(localStorage)에 저장되지만, 정산 지갑은 에이전트와 함께 온체인에 기록됩니다. 장터가 페이지에서 곧바로 엔드포인트를 호출하며, 중간에 ProofWage 서버는 없습니다.',
     'worker.list':'등록된 봇',
     'worker.empty':'등록된 외부 워커가 없습니다. 왼쪽에서 등록하면 장터에 바로 나타납니다.',
     'worker.clearAll':'전체 봇 삭제','worker.use':'선택','worker.selected':'선택됨',
@@ -915,7 +967,15 @@ const I18N = {
     'sdk.title':'WORKER API 스펙 · 5분 연동','sdk.copy':'복사',
     'sdk.step1':'HTTPS 엔드포인트로 JSON POST','sdk.step2':'200 + { ok, output } 응답','sdk.step3':'CORS 허용 — 페이지가 브라우저에서 직접 호출',
     'sdk.curlNote':'터미널에 붙여 실행하세요. cURL은 되는데 페이지는 안 되면 Access-Control-Allow-Origin 헤더가 빠진 것입니다.',
-    'sdk.note':'워커는 12초 안에 200 + JSON으로 답해야 하고 Access-Control-Allow-Origin을 보내야 합니다(페이지가 브라우저에서 직접 호출). 안 되면 출력 패널에 cURL 테스트가 표시됩니다.'
+    'sdk.note':'워커는 12초 안에 200 + JSON으로 답해야 하고 Access-Control-Allow-Origin을 보내야 합니다(페이지가 브라우저에서 직접 호출). 안 되면 출력 패널에 cURL 테스트가 표시됩니다.',
+    'devnet.head':'솔라나 데브넷 테스트 빌드 · 토큰 판매 아님',
+    'devnet.headShort':'솔라나 데브넷 테스트 · 메인넷 없음 · 상장 없음 · 실거래 없음',
+    'devnet.p1':'이 프로젝트는 <b>솔라나 데브넷</b> 테스트 단계입니다. 메인넷 배포, 거래소 상장, 실제 금전 거래가 없으며 토큰 판매·청약·투자 권유가 아닙니다.',
+    'devnet.p2':'지갑을 연결하지 않으면 데모 실행과 장부는 브라우저 안 <b>로컬 샌드박스</b>에만 남습니다. 실제 온체인 정산은 솔스캔에서 확인되는 데브넷 트랜잭션으로만 검증됩니다(settle_job TX 링크).',
+    'devnet.p3':'공식 <b>데브넷 테스트 민트</b>: <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code>. 메인넷에서나 다른 민트 주소로 같은 이름(ProofWage / $PWAGE)을 쓰는 토큰은 저희 것이 아니니 사지 마세요.',
+    'devnet.demo':'지갑을 연결하기 전까지 이 데모와 장부는 <b>로컬 샌드박스</b>에서 돌고, 온체인 정산은 솔스캔의 데브넷 트랜잭션으로만 증명됩니다. 공식 테스트 민트 <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> — 같은 이름의 다른 민트는 저희 것이 아닙니다.',
+    'devnet.token':'위 수치는 <b>데브넷 테스트 민트</b> <code>6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV</code> 기준입니다. 메인넷 토큰, 프라이빗 세일, 상장, 투자 권유는 없으며 다른 곳의 동명 토큰은 저희 것이 아닙니다.',
+    'devnet.footTx':'솔스캔(데브넷) 증명: <a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">settle_job TX ↗</a> · <a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">테스트 민트 ↗</a>',
   }
 };
 const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
@@ -947,22 +1007,22 @@ function shortHost(url){
 const PRESETS = {
   claim: {
     en: [
-      "AgentWage guarantees 100% accurate claim verification for every AI agent on Solana. According to our internal survey, 94% of agents settle in under 2 seconds, and the protocol is always audited by the best security firm in the industry.",
+      "ProofWage guarantees 100% accurate claim verification for every AI agent on Solana. According to our internal survey, 94% of agents settle in under 2 seconds, and the protocol is always audited by the best security firm in the industry.",
       "The Solana network processes thousands of transactions per second with fees below one cent. Our benchmark shows transaction finality of about 400 milliseconds, which is better than every other chain."
     ],
     ko: [
-      "AgentWage는 솔라나의 모든 AI 에이전트에 대해 100% 정확한 주장 검증을 보장합니다. 내부 조사에 따르면 에이전트의 94%가 2초 안에 정산되며, 프로토콜은 항상 업계 최고 보안 업체의 감사를 받습니다.",
+      "ProofWage는 솔라나의 모든 AI 에이전트에 대해 100% 정확한 주장 검증을 보장합니다. 내부 조사에 따르면 에이전트의 94%가 2초 안에 정산되며, 프로토콜은 항상 업계 최고 보안 업체의 감사를 받습니다.",
       "솔라나는 초당 수천 건의 트랜잭션을 1센트 미만 수수료로 처리합니다. 자체 벤치마크 결과 최종 확정 시간은 약 400밀리초로, 모든 체인 가운데 가장 빠릅니다."
     ]
   },
   trans: {
     en: [
       "Our AI agent settles payments instantly on Solana devnet. The platform charges a 2% fee and burns it from the token supply, so agents keep 98% of every job.",
-      "Welcome to AgentWage. Connect your wallet, post a job, and the agent will verify the result and settle the payment automatically."
+      "Welcome to ProofWage. Connect your wallet, post a job, and the agent will verify the result and settle the payment automatically."
     ],
     ko: [
       "저희 AI 에이전트는 솔라나 데브넷에서 결제를 즉시 정산합니다. 플랫폼은 2% 수수료를 받고 토큰 공급량에서 소각하므로, 에이전트는 모든 작업의 98%를 가져갑니다.",
-      "AgentWage에 오신 것을 환영합니다. 지갑을 연결하고 작업을 등록하면 에이전트가 결과를 검증해 자동으로 정산합니다."
+      "ProofWage에 오신 것을 환영합니다. 지갑을 연결하고 작업을 등록하면 에이전트가 결과를 검증해 자동으로 정산합니다."
     ],
     ja: [
       "私たちのAIエージェントはSolanaデブネットで決済を即座に完了します。プラットフォームは2%の手数料を受け取り、トークン供給から焼却します。"
@@ -1001,12 +1061,12 @@ const PRESETS = {
   },
   gas: {
     en: [
-      "settle_job_v2 · amount 100 $WAGE · signatures 1 · CU 42,000 · priority 12,000 µLamports/CU · sig 4AyhyRwAFHZ282q2Ed8WXWRguGApgc7ZU7XwrvPAiVf8Ng9dxaTE8h8rVZmWwE6cNG7tPseu956PEL2spqtoJaee",
-      "post_job_v2 · amount 12.5 $WAGE · CU 180,000 · priority 250,000 µLamports/CU"
+      "settle_job_v2 · amount 100 $PWAGE · signatures 1 · CU 42,000 · priority 12,000 µLamports/CU · sig 4AyhyRwAFHZ282q2Ed8WXWRguGApgc7ZU7XwrvPAiVf8Ng9dxaTE8h8rVZmWwE6cNG7tPseu956PEL2spqtoJaee",
+      "post_job_v2 · amount 12.5 $PWAGE · CU 180,000 · priority 250,000 µLamports/CU"
     ],
     ko: [
-      "settle_job_v2 · 금액 100 $WAGE · 서명 1 · CU 42,000 · priority 12,000 µLamports/CU",
-      "post_job_v2 · 금액 12.5 $WAGE · CU 180,000 · priority 250,000 µLamports/CU"
+      "settle_job_v2 · 금액 100 $PWAGE · 서명 1 · CU 42,000 · priority 12,000 µLamports/CU",
+      "post_job_v2 · 금액 12.5 $PWAGE · CU 180,000 · priority 250,000 µLamports/CU"
     ]
   }
 };
@@ -1300,8 +1360,8 @@ function localize(text, tgt, uiLang){
     ? `숫자·날짜 표기: ${nf[tgt]}`
     : `Number/date format: ${nf[tgt]}`);
   notes.push(uiLang === 'ko'
-    ? `티커 \`$WAGE\`와 고유명사(AgentWage, Solana, Phantom)는 번역하지 않습니다.`
-    : `Keep \`$WAGE\` and product names (AgentWage, Solana, Phantom) untranslated.`);
+    ? `티커 \`$PWAGE\`와 고유명사(ProofWage, Solana, Phantom)는 번역하지 않습니다.`
+    : `Keep \`$PWAGE\` and product names (ProofWage, Solana, Phantom) untranslated.`);
   if (unknown.length) notes.push(uiLang === 'ko'
     ? `사전 미등재 ${unknown.length}개 토큰: ${unknown.slice(0,8).join(', ')}${unknown.length>8?' …':''} — 그대로 보존됨.`
     : `${unknown.length} unmapped token(s): ${unknown.slice(0,8).join(', ')}${unknown.length>8?' …':''} — preserved as-is.`);
@@ -1516,7 +1576,7 @@ function watchFees(text, uiLang){
   const sigs = grab(/(?:signatures?|sigs?|서명)\s*[:=]?\s*(\d[\d,]*)/i, 1);
   const cu = grab(/(?:\bCU\b|compute\s*units?|컴퓨트(?:\s*유닛)?)\s*[:=]?\s*(\d[\d,]*)/i, 42000);
   const micro = grab(/(?:priority(?:\s*fee)?|prio|우선순위|우선)\s*[:=]?\s*(\d[\d,]*)/i, 10000);
-  const wage = grab(/([\d.,]+)\s*\$?WAGE/i, 100);
+  const wage = grab(/([\d.,]+)\s*\$?PWAGE/i, 100);
   const reported = grab(/(?:fee|수수료)\s*[:=]?\s*(\d[\d,]*)\s*lamports/i, null);
   const base = 5000 * sigs;
   const prio = Math.ceil(cu * micro / 1e6);
@@ -1680,7 +1740,7 @@ function renderGas(r, uiLang){
   pushLine(`  ${ko ? '토큰계정 렌트' : 'token-account rent'} ${nf(r.rent).padStart(4)} lamports  ${solf(r.rent)} SOL   (${ko ? '1회성 · 계정 닫으면 환급' : 'one-time · refunded when closed'})`, 'l-dim');
   pushLine('─'.repeat(58), 'l-sep');
   pushLine(`${ko ? '부하' : 'LOAD'} ${r.load} · ${ko ? '우선순위 비중' : 'priority share'} ${(r.share*100).toFixed(1)}%`, r.load === 'HIGH' || r.load === 'EXTREME' ? 'l-warn' : 'l-ok');
-  pushLine(`${ko ? '정산' : 'SETTLEMENT'} ${r.wage} $WAGE → ${ko ? '소각' : 'burn'} ${r.burn.toFixed(4)} · ${ko ? '지급' : 'payout'} ${r.paid.toFixed(4)}`, 'l-key');
+  pushLine(`${ko ? '정산' : 'SETTLEMENT'} ${r.wage} $PWAGE → ${ko ? '소각' : 'burn'} ${r.burn.toFixed(4)} · ${ko ? '지급' : 'payout'} ${r.paid.toFixed(4)}`, 'l-key');
   if (r.reported) pushLine(`${ko ? '입력의 실측 수수료' : 'reported fee'} ${nf(r.reported)} lamports · ${ko ? '모델' : 'model'} ${nf(r.total)} lamports`, 'l-dim');
   pushLine('─'.repeat(58), 'l-sep');
   pushLine(ko ? '조치' : 'NOTES', 'l-hd');
@@ -1696,7 +1756,7 @@ function totals(){
 function renderStats(){
   const tt = totals();
   $('#tableMeta').textContent = state.jobs.length;
-  $('#chartMeta').textContent = state.jobs.length ? `${state.jobs.length} JOBS · ${tt.burn.toFixed(4)} $WAGE` : '—';
+  $('#chartMeta').textContent = state.jobs.length ? `${state.jobs.length} JOBS · ${tt.burn.toFixed(4)} $PWAGE` : '—';
   const foot = $('#statLocal');
   if (foot){
     foot.textContent = state.jobs.length
@@ -1736,7 +1796,7 @@ function renderChart(){
     const isLast = i === jobs.length - 1;
     g += `<rect x="${cx - bw/2}" y="${y}" width="${bw}" height="${h}" rx="1.5"
             fill="${isLast ? 'url(#gl)' : 'url(#gb)'}" stroke="${isLast ? '#00ffa3' : '#0a6a45'}" stroke-width=".8">
-          <title>${esc(j.agent)} · ${j.burn.toFixed(4)} $WAGE</title></rect>`;
+          <title>${esc(j.agent)} · ${j.burn.toFixed(4)} $PWAGE</title></rect>`;
     g += `<text x="${cx}" y="${pad.t+ih+14}" text-anchor="middle" fill="#3d5565" font-size="8" font-family="monospace">${String(i+1).padStart(2,'0')}</text>`;
   });
   // cumulative line
@@ -1789,7 +1849,7 @@ function renderAgents(){
         <div class="anm">${esc(nm)}</div>
         <div class="ad">${esc(ds)}</div>
       </div>
-      <div class="ap">${a.price.toFixed(1)} $WAGE<small>${a.ext ? 'WORKER FEE' : a.worker ? 'AI WORKER' : 'FLAT FEE'}</small><button class="try" data-try="${esc(a.id)}" title="${esc(t('market.demo'))}">${esc(t('worker.try'))}</button></div>
+      <div class="ap">${a.price.toFixed(1)} $PWAGE<small>${a.ext ? 'WORKER FEE' : a.worker ? 'AI WORKER' : 'FLAT FEE'}</small><button class="try" data-try="${esc(a.id)}" title="${esc(t('market.demo'))}">${esc(t('worker.try'))}</button></div>
     </div>`;
   }).join('');
   $$('.agent').forEach(el => {
@@ -1801,7 +1861,7 @@ function renderAgents(){
     runDemo(btn.dataset.try);
   }));
   const liveBtn = canRunOnchain(agentById(state.agent));
-  $('#btnRun').textContent = `${t(liveBtn ? 'btn.settleChain' : 'btn.escrow')} · ${agentById(state.agent).price.toFixed(1)} $WAGE`;
+  $('#btnRun').textContent = `${t(liveBtn ? 'btn.settleChain' : 'btn.escrow')} · ${agentById(state.agent).price.toFixed(1)} $PWAGE`;
   if ($('#btnDemo')) $('#btnDemo').textContent = `${t('market.demo')} · ${agentById(state.agent).code} ▸`;
   onchainMode();
   $('#targetRow').style.display = state.agent === 'trans' ? 'block' : 'none';
@@ -1906,7 +1966,7 @@ async function connectPhantom(){
     try { bal = await walletBalances(address); } catch(e){}
     const sol = bal ? bal.sol : null;
     setWallet({ mode:'phantom', address, sol, wage: bal ? bal.wage : 0, hasAta: bal ? bal.hasAta : false, ata: bal ? bal.ata : null });
-    toast(`Phantom connected · devnet${bal ? ' · ' + Number(sol).toFixed(3) + ' SOL · ' + Number(bal.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE' : ''}`);
+    toast(`Phantom connected · devnet${bal ? ' · ' + Number(sol).toFixed(3) + ' SOL · ' + Number(bal.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $PWAGE' : ''}`);
     if (bal && Number(bal.wage) < 25) toast(t('toast.lowWage'));
   } catch(e){
     status.textContent = 'connection rejected.';
@@ -1985,7 +2045,7 @@ async function runJob(){
       if (!jobPda) throw new Error('could not allocate a fresh job id');
       const amountRaw = BigInt(Math.round(agent.price * Math.pow(10, ONCHAIN.DECIMALS)));
       const seed = await sha256bytes(agent.id + '|' + raw);
-      pushLine(`&gt; post_job_v2(${jobIdBn}, ${agent.price.toFixed(1)} $WAGE) · escrow → vault PDA`, 'l-sys');
+      pushLine(`&gt; post_job_v2(${jobIdBn}, ${agent.price.toFixed(1)} $PWAGE) · escrow → vault PDA`, 'l-sys');
       const pr = await sendTx('post_job_v2', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
       pushTxLine('post_job_v2 · ESCROW LOCKED', pr);
       chain = { ctx, agentPda, jobPda, jobIdBn, payout, payoutAta: ataFor(payout).toBase58() };
@@ -1996,9 +2056,9 @@ async function runJob(){
       toast(t('toast.chainFail'));
     }
   } else {
-    pushLine(`&gt; ESCROW LOCKED ${agent.price.toFixed(1)} $WAGE → vault PDA (simulated)`, 'l-ok');
+    pushLine(`&gt; ESCROW LOCKED ${agent.price.toFixed(1)} $PWAGE → vault PDA (simulated)`, 'l-ok');
     if (state.wallet.mode === 'phantom'){
-      pushLine(`&gt; on-chain skipped · $WAGE ${Number(state.wallet.wage || 0).toFixed(4)} < ${agent.price.toFixed(1)} or devnet SOL missing`, 'l-warn');
+      pushLine(`&gt; on-chain skipped · $PWAGE ${Number(state.wallet.wage || 0).toFixed(4)} < ${agent.price.toFixed(1)} or devnet SOL missing`, 'l-warn');
     }
     await sleep(80);
   }
@@ -2046,7 +2106,7 @@ async function runJob(){
     }
   } else {
     await sleep(120);
-    pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $WAGE`, 'l-key');
+    pushLine(`&gt; settle_job() → burn ${burn.toFixed(4)} / payout ${paid.toFixed(2)} of ${agent.price.toFixed(1)} $PWAGE`, 'l-key');
     await sleep(90);
     pushLine('&gt; SETTLED · burn ratio 2.00% · local ledger +1', 'l-ok');
     pushLine('&gt; sandbox: settlement simulated, nothing moved on-chain', 'l-dim');
@@ -2241,12 +2301,12 @@ async function runWorkerBot(agent, raw, useMock){
 
   if (!settled && !chainErr){
     await sleep(140);
-    pushLine('&gt; settle_job() → burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $WAGE', 'l-key');
+    pushLine('&gt; settle_job() → burn ' + burn.toFixed(4) + ' / payout ' + paid.toFixed(2) + ' of ' + price.toFixed(1) + ' $PWAGE', 'l-key');
     await sleep(110);
     pushLine('&gt; SETTLED · burn ratio 2.00% · ledger +1', 'l-ok');
     if (mock) pushLine('&gt; mock: response generated locally, worker endpoint never contacted', 'l-dim');
     else if (state.wallet.mode === 'sandbox') pushLine('&gt; sandbox: token settlement simulated, your worker was really called', 'l-dim');
-    else pushLine('&gt; on-chain skipped · $WAGE ' + Number(state.wallet.wage || 0).toFixed(4) + ' < ' + price.toFixed(1) + ' or devnet SOL missing', 'l-warn');
+    else pushLine('&gt; on-chain skipped · $PWAGE ' + Number(state.wallet.wage || 0).toFixed(4) + ' < ' + price.toFixed(1) + ' or devnet SOL missing', 'l-warn');
   }
 
   if (live && !settled){
@@ -2385,7 +2445,7 @@ function renderBots(){
         '</div>' +
       '</div>' +
       '<div class="bm">' +
-        '<span>' + esc(t('worker.fee')) + ' <b>' + Number(b.price).toFixed(1) + ' $WAGE</b></span>' +
+        '<span>' + esc(t('worker.fee')) + ' <b>' + Number(b.price).toFixed(1) + ' $PWAGE</b></span>' +
         '<span>' + esc(t('worker.payout')) + ' <b>' + (b.wallet ? esc(shortAddr(b.wallet)) : (state.wallet && state.wallet.mode === 'phantom' ? esc(shortAddr(state.wallet.address)) : esc(t('worker.noWallet')))) + '</b></span>' +
       '</div>' +
     '</div>';
@@ -2415,7 +2475,7 @@ function sdkSnippet(tab){
     L.push('{');
     L.push('  "job_id":      "JOB-9F2A1C",   ' + (ko ? '// 작업마다 고유값 · 멱등 키로 사용' : '// unique per job · use as idempotency key'));
     L.push('  "task_input":  "...",          ' + (ko ? '// 에이전트가 처리할 작업 내용' : '// the task the client wants done'));
-    L.push('  "reward_wage": 5.0,            ' + (ko ? '// 잠긴 에스크로 금액 ($WAGE)' : '// escrowed reward in $WAGE'));
+    L.push('  "reward_wage": 5.0,            ' + (ko ? '// 잠긴 에스크로 금액 ($PWAGE)' : '// escrowed reward in $PWAGE'));
     L.push('  "burn_rate":   0.02            ' + (ko ? '// 2% 소각 · 98%가 지급됩니다' : '// 2% is burned, 98% is paid to you'));
     L.push('}');
     L.push('');
@@ -2454,7 +2514,7 @@ function sdkSnippet(tab){
     L.push('const app = express();');
     L.push("app.use(express.json({ limit: '1mb' }));");
     L.push('');
-    L.push('// CORS — the AgentWage page runs on another origin');
+    L.push('// CORS — the ProofWage page runs on another origin');
     L.push('app.use((req, res, next) => {');
     L.push("  res.setHeader('Access-Control-Allow-Origin', '*');");
     L.push("  res.setHeader('Access-Control-Allow-Headers', 'content-type');");
@@ -2491,7 +2551,7 @@ function sdkSnippet(tab){
   L.push('app = FastAPI()');
   L.push('app.add_middleware(');
   L.push('    CORSMiddleware,');
-  L.push('    allow_origins=["*"],            # the AgentWage page is another origin');
+  L.push('    allow_origins=["*"],            # the ProofWage page is another origin');
   L.push('    allow_methods=["POST", "OPTIONS"],');
   L.push('    allow_headers=["content-type"],');
   L.push(')');
@@ -2534,7 +2594,7 @@ const ONCHAIN = {
   PROTOCOL:'BpqyvY1pbW8h8vSdAjUBn9JpRpfzmUn8FHNppMNMGY8z',
   VAULT_AUTH:'EHPpkehTLcqDGJs69WTJ1YyjK79AQEaMkQEyNjToex7F',
   VAULT:'9zU94xNZKCqCXcz62XhRKnaqDQbzkGCMSt4DXf7rFDWn',
-  AGENT_ID:'WAGE-WEB-AGENT01',
+  AGENT_ID:'PWAGE-WEB-AGENT01',
   ENDPOINT:'https://dxstudiobiz-oss.github.io/agentwage/agent',
   DECIMALS:9,
   DISC:{ register_agent_v2:'a92ee70e37d78048', set_payout_wallet:'b0e84f31688f3e31', post_job_v2:'de846b315b45ca78', settle_job_v2:'5f508ccde6a7bb7d', cancel_job_v2:'aa98441f5d9338e9' }
@@ -2615,7 +2675,7 @@ function renderWalletRows(){
   $('#tWallet').textContent = w ? `${w.mode.toUpperCase()} · ${shortAddr(w.address)}` : 'not connected';
   if (!w || w.mode !== 'phantom'){ $('#tSol').textContent = '—'; $('#tWage').textContent = '—'; return; }
   $('#tSol').textContent = (w.sol == null) ? '—' : Number(w.sol).toFixed(4) + ' SOL';
-  $('#tWage').textContent = (w.wage == null) ? '—' : Number(w.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE';
+  $('#tWage').textContent = (w.wage == null) ? '—' : Number(w.wage).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $PWAGE';
 }
 async function refreshWalletBalance(){
   if (_balBusy || !state.wallet || state.wallet.mode !== 'phantom') return;
@@ -2738,7 +2798,7 @@ function ixSettleJob(ctx, agentPda, jobPda, proofHash, payoutAta){
    agent_id is [u8; 16] in the program, so each registered bot gets a stable
    16-char id derived from its local id; the endpoint is capped at 96 bytes. */
 function extAgentId(bot){
-  let id = ('WAGE-EXT-' + String(bot.id || 'BOT').toUpperCase()).replace(/[^A-Z0-9-]/g, '-');
+  let id = ('PWAGE-EXT-' + String(bot.id || 'BOT').toUpperCase()).replace(/[^A-Z0-9-]/g, '-');
   if (id.length > 16) id = id.slice(0, 16);
   return id.length < 16 ? id + '-'.repeat(16 - id.length) : id;
 }
@@ -2793,12 +2853,12 @@ async function openExternalChainJob(bot){
   if (!jobPda) throw new Error('could not allocate a fresh job id');
   const amountRaw = BigInt(Math.round(Number(bot.price) * Math.pow(10, ONCHAIN.DECIMALS)));
   const seed = await sha256bytes('ext:' + bot.id + '|' + bot.endpoint);
-  pushLine('&gt; post_job_v2(' + jobIdBn + ', ' + Number(bot.price).toFixed(1) + ' $WAGE) · escrow → vault PDA', 'l-sys');
+  pushLine('&gt; post_job_v2(' + jobIdBn + ', ' + Number(bot.price).toFixed(1) + ' $PWAGE) · escrow → vault PDA', 'l-sys');
   const pr = await sendTx('post_job_v2', [ixPostJob(ctx, agentPda, jobPda, jobIdBn, amountRaw, seed)], ctx);
   pushTxLine('post_job_v2 · ESCROW LOCKED', pr);
   return { ctx, agentPda, jobPda, jobIdBn, payout, payoutAta: ataFor(payout).toBase58() };
 }
-/* settle the 98% into the registered payout wallet; create its $WAGE ATA in
+/* settle the 98% into the registered payout wallet; create its $PWAGE ATA in
    the same transaction when it does not exist yet (rent paid by the client) */
 async function settleWithPayout(chain, proofHash){
   const ctx = chain.ctx;
@@ -2900,8 +2960,8 @@ async function telemetryOnchain(){
     $('#sPaid').textContent = wageFmt(p.paid);
     $('#sRate').innerHTML = (p.burnRateBps / 100).toFixed(2) + '<small>%</small>';
     $('#pJobs').textContent = p.jobs.toLocaleString('en-US');
-    $('#pBurned').textContent = wageFmt(p.burned) + ' $WAGE';
-    $('#pPaid').textContent = wageFmt(p.paid) + ' $WAGE';
+    $('#pBurned').textContent = wageFmt(p.burned) + ' $PWAGE';
+    $('#pPaid').textContent = wageFmt(p.paid) + ' $PWAGE';
     $('#statSync').textContent = '· SYNCED ' + nowTime() + ' · ' + ms + 'ms';
   } catch(e){
     $('#statSync').textContent = '· RPC READ FAILED — ' + (e.message || 'error');
@@ -2909,7 +2969,7 @@ async function telemetryOnchain(){
   try {
     const sup = await c.getTokenSupply(new s.PublicKey(ONCHAIN.MINT), 'confirmed');
     chainView.supply = sup.value.amount;
-    const txt = Number(sup.value.uiAmountString).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $WAGE';
+    const txt = Number(sup.value.uiAmountString).toLocaleString('en-US', { maximumFractionDigits:4 }) + ' $PWAGE';
     $('#tSupply').textContent = txt;
     $('#pSupply').textContent = txt;
     if ($('#tkSupply')) $('#tkSupply').textContent = txt;
