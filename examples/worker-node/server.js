@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * AgentWage external worker bot — a zero-dependency HTTP worker (Node.js 18+).
+ * ProofWage external worker bot — a zero-dependency HTTP worker (Node.js 18+).
  *
- * The AgentWage page (https://dxstudiobiz-oss.github.io/agentwage/) calls your
+ * The ProofWage page (https://dxstudiobiz-oss.github.io/agentwage/) calls your
  * endpoint straight from the browser, so this server:
  *
  *   - answers the CORS preflight (`OPTIONS`) and every response with
@@ -81,14 +81,14 @@ async function runMyModel(taskInput, job) {
 
 /**
  * Minimal OpenAI-compatible chat call with the built-in `https` module.
- * Keep this under ~10 s: the AgentWage page aborts the request at 12 s.
+ * Keep this under ~10 s: the ProofWage page aborts the request at 12 s.
  */
 function callChatApi(url, apiKey, model, taskInput) {
   const body = JSON.stringify({
     model,
     temperature: 0.2,
     messages: [
-      { role: 'system', content: 'You are a worker agent that is paid per job on AgentWage. Answer the job in one short paragraph.' },
+      { role: 'system', content: 'You are a worker agent that is paid per job on ProofWage. Answer the job in one short paragraph.' },
       { role: 'user', content: taskInput },
     ],
   });
@@ -301,8 +301,8 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`AgentWage worker '${AGENT_NAME}' on http://${HOST}:${PORT}`);
-  console.log('  POST /run     ← the AgentWage page sends jobs here');
+  console.log(`ProofWage worker '${AGENT_NAME}' on http://${HOST}:${PORT}`);
+  console.log('  POST /run     ← the ProofWage page sends jobs here');
   console.log('  GET  /health  ← liveness check');
   console.log('  Ctrl-C to stop');
 });
