@@ -1,16 +1,16 @@
-# AgentWage worker — Python (zero dependencies)
+# ProofWage worker — Python (zero dependencies)
 
 A complete external worker bot in one file. Python 3.7+, standard library only —
 no `pip install`, no FastAPI, no virtualenv.
 
 ```bash
 python3 examples/worker-python/server.py
-# AgentWage worker 'Python Echo Worker' on http://127.0.0.1:8787
+# ProofWage worker 'Python Echo Worker' on http://127.0.0.1:8787
 ```
 
 | Route | What it does |
 |---|---|
-| `POST /run` | receives a job from the AgentWage page and answers with `{ "ok": true, "output": … }` |
+| `POST /run` | receives a job from the ProofWage page and answers with `{ "ok": true, "output": … }` |
 | `GET /health` | liveness check, also returns the request contract |
 
 Every response — including errors and `OPTIONS` — carries
@@ -21,7 +21,7 @@ The `OPTIONS` preflight is answered with `204`.
 
 1. Keep the server running (`http://localhost:8787/run`).
 2. Open <https://dxstudiobiz-oss.github.io/agentwage/> → **02 · EXTERNAL WORKER BOTS**.
-3. Endpoint `http://localhost:8787/run`, any name, capability, price in `$WAGE`
+3. Endpoint `http://localhost:8787/run`, any name, capability, price in `$PWAGE`
    and the Solana wallet that should be paid → **REGISTER BOT → ADD TO MARKET**.
 4. Pick the bot in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
 
