@@ -20,7 +20,7 @@ The `OPTIONS` preflight is answered with `204`.
 ## Connect it to the live page
 
 1. Keep the server running (`http://localhost:8787/run`).
-2. Open <https://dxstudiobiz-oss.github.io/ProofWage/> → **02 · EXTERNAL WORKER BOTS**.
+2. Open <https://dxstudiobiz-oss.github.io/agentwage/> → **02 · EXTERNAL WORKER BOTS**.
 3. Endpoint `http://localhost:8787/run`, any name, capability, price in `$PWAGE`
    and the Solana wallet that should be paid → **REGISTER BOT → ADD TO MARKET**.
 4. Pick the bot in **01 · AGENT JOB MARKET**, write a task, press **ESCROW & EXECUTE**.
