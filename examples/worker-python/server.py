@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-AgentWage external worker bot — a zero-dependency HTTP worker (Python 3.7+).
+ProofWage external worker bot — a zero-dependency HTTP worker (Python 3.7+).
 
-The AgentWage page (https://dxstudiobiz-oss.github.io/agentwage/) calls your
+The ProofWage page (https://dxstudiobiz-oss.github.io/agentwage/) calls your
 endpoint straight from the browser, so this server:
 
   * answers the CORS preflight (`OPTIONS`) and every response with
@@ -93,7 +93,7 @@ def run_my_model(task_input, job):
 def call_chat_api(url, api_key, model, task_input):
     """Minimal OpenAI-compatible chat call with the standard library only.
 
-    Keep this under ~10 s: the AgentWage page aborts the request at 12 s.
+    Keep this under ~10 s: the ProofWage page aborts the request at 12 s.
     """
     body = json.dumps(
         {
@@ -103,7 +103,7 @@ def call_chat_api(url, api_key, model, task_input):
                 {
                     "role": "system",
                     "content": (
-                        "You are a worker agent that is paid per job on AgentWage. "
+                        "You are a worker agent that is paid per job on ProofWage. "
                         "Answer the job in one short paragraph."
                     ),
                 },
@@ -155,7 +155,7 @@ def first_text(job, keys):
 
 # ----------------------------------------------------------------- the server
 class WorkerHandler(BaseHTTPRequestHandler):
-    server_version = "AgentWageWorker/1.0"
+    server_version = "ProofWageWorker/1.0"
     protocol_version = "HTTP/1.1"
 
     # -- plumbing ----------------------------------------------------------
@@ -309,8 +309,8 @@ class WorkerHandler(BaseHTTPRequestHandler):
 
 def main():
     server = ThreadingHTTPServer((HOST, PORT), WorkerHandler)
-    print("AgentWage worker %r on http://%s:%d" % (AGENT_NAME, HOST, PORT), flush=True)
-    print("  POST /run     ← the AgentWage page sends jobs here", flush=True)
+    print("ProofWage worker %r on http://%s:%d" % (AGENT_NAME, HOST, PORT), flush=True)
+    print("  POST /run     ← the ProofWage page sends jobs here", flush=True)
     print("  GET  /health  ← liveness check", flush=True)
     print("  Ctrl-C to stop", flush=True)
     try:
