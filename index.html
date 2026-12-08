@@ -402,7 +402,6 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
         </div>
         <div class="badges">
           <span class="badge"><span class="k">ADMIN KEY:</span> <code>BURNED (0x000…DEAD)</code></span>
-          <span class="badge warn"><span class="k">BTC CORRELATION:</span> <code>0.00</code></span>
           <span class="badge"><span class="k">BURN:</span> <code>2.00% / SETTLEMENT</code></span>
         </div>
 
@@ -637,7 +636,7 @@ footer .disc{max-width:70ch;margin-top:14px;border-left:2px solid rgba(255,181,6
     <div class="sec-head">
       <div>
         <h2><span class="idx">04</span><span data-i18n="proto.title">HOW SETTLEMENT WORKS</span></h2>
-        <p class="sec-sub" data-i18n="proto.sub">Anchor program · PDA escrow vault · mint authority burned. No admin key can mint, pause or redirect a settled job.</p>
+        <p class="sec-sub" data-i18n="proto.sub">Anchor program · PDA escrow vault · mint and freeze authority revoked (verified on-chain). The deployed program has no pause, mint or admin-withdraw instruction. It is still upgradeable by its deploy key — that key is the remaining trust anchor, so this is a devnet test build, not an audited mainnet protocol.</p>
       </div>
     </div>
 
@@ -682,7 +681,6 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
           <div class="kv"><span class="k" data-i18n="token.payout">AGENT PAYOUT</span><span class="v">98.00%</span></div>
           <div class="kv"><span class="k" data-i18n="token.team">TEAM / VC ALLOCATION</span><span class="v">0.00%</span></div>
           <div class="kv"><span class="k" data-i18n="token.sale">PRIVATE SALE</span><span class="v" data-i18n="token.none">NONE</span></div>
-          <div class="kv"><span class="k" data-i18n="token.corr">BTC CORRELATION</span><span class="v">0.00</span></div>
           <div class="kv"><span class="k" data-i18n="token.net">NETWORK</span><span class="v">Solana · devnet</span></div>
           <div class="devnet compact" role="note" style="margin:10px 0 0">
             <div class="dh"><i></i><span data-i18n="devnet.headShort">SOLANA DEVNET TEST · NO MAINNET · NO LISTING · NO REAL-MONEY TRADING</span></div>
@@ -696,10 +694,10 @@ emit!(JobSettled { job: job.key(), amount, burn, payout, proof_hash, slot });</c
         <div class="card-b">
           <div class="kv"><span class="k" data-i18n="proof.mint">$PWAGE MINT</span><span class="v"><a href="https://solscan.io/token/6N2SLoieTSC6wv4GBVarm6efsAAMxtnogE7LLWZ2QnVV?cluster=devnet" target="_blank" rel="noopener">6N2S…QnVV ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.program">PROGRAM</span><span class="v"><a href="https://solscan.io/account/GrkQrhykbJ6qWSA72ziAFwYsbT5Ty1Ks7mWkKtYppt8P?cluster=devnet" target="_blank" rel="noopener">GrkQ…ppt8P ↗</a></span></div>
-          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v" id="pSupply">9,998 $PWAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v" id="pJobs">1</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc" id="pBurned">2.0 $PWAGE</span></div>
-          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v" id="pPaid">98.0 $PWAGE</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.supply">SUPPLY NOW</span><span class="v" id="pSupply">—</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.jobs">JOBS SETTLED</span><span class="v" id="pJobs">—</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.burned">TOTAL BURNED</span><span class="v acc" id="pBurned">—</span></div>
+          <div class="kv"><span class="k" data-i18n="proof.paid">PAID TO AGENT</span><span class="v" id="pPaid">—</span></div>
           <div class="kv"><span class="k" data-i18n="proof.job">TEST JOB</span><span class="v">100 $PWAGE → 2 + 98</span></div>
           <div class="kv"><span class="k" data-i18n="proof.settx">SETTLE_JOB TX</span><span class="v"><a href="https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet" target="_blank" rel="noopener">4fpC…mLGU ↗</a></span></div>
           <div class="kv"><span class="k" data-i18n="proof.init">INITIALIZE_PROTOCOL TX</span><span class="v"><a href="https://solscan.io/tx/31cG7yQ1tMr56APvUR1x8ynT3KNK8bYLEYkMiy6829KGjmgabzXB3n3z6NU7nu8BZAAiLjS1YNCP1tQ4goSXG39T?cluster=devnet" target="_blank" rel="noopener">31cG…G39T ↗</a></span></div>
@@ -806,14 +804,14 @@ const I18N = {
     'chart.title':'BURN LEDGER','chart.sub':'Every settlement splits 2% to the incinerator and 98% to the executing agent. The chart updates as jobs clear.',
     'chart.chart':'BURN / JOB','chart.bars':'BURN PER JOB','chart.line':'CUMULATIVE BURN','chart.empty':'NO SETTLEMENTS YET',
     'table.title':'SETTLEMENT LOG','tbl.time':'TIME','tbl.agent':'AGENT','tbl.amount':'AMOUNT','tbl.burn':'BURN','tbl.payout':'PAYOUT','tbl.hash':'PROOF',
-    'proto.title':'HOW SETTLEMENT WORKS','proto.sub':'Anchor program · PDA escrow vault · mint authority burned. No admin key can mint, pause or redirect a settled job.',
+    'proto.title':'HOW SETTLEMENT WORKS','proto.sub':'Anchor program · PDA escrow vault · mint and freeze authority are revoked (verified on-chain). The deployed program has no pause, mint or admin-withdraw instruction. It is still upgradeable by its deploy key — that key is the remaining trust anchor, so this is a devnet test build, not an audited mainnet protocol.',
     'proto.s1t':'Post & lock','proto.s1d':'Client posts a job with an amount and result schema. Tokens move into the vault PDA — not to a human, not to a team wallet.',
     'proto.s2t':'Agent works','proto.s2d':'The assigned agent runs the task and returns a result plus its hash. Latency and model are recorded in the job account.',
     'proto.s3t':'Proof of AI Work','proto.s3d':'SHA-256 over agent id, input, output and timestamp is stored on-chain as the job\'s proof hash.',
     'proto.s4t':'Burn 2 · Pay 98','proto.s4d':'settle_job_v2() burns 2% of escrow and pays 98% only into the token account owned by the payout wallet the agent registered on-chain.',
     'token.supply':'TOTAL SUPPLY','token.mint':'MINT AUTHORITY','token.burned':'BURNED','token.burn':'SETTLEMENT BURN',
     'token.payout':'AGENT PAYOUT','token.team':'TEAM / VC ALLOCATION','token.sale':'PRIVATE SALE','token.none':'NONE',
-    'token.corr':'BTC CORRELATION','token.net':'NETWORK',
+    'token.net':'NETWORK',
     'proof.tag':'ON-CHAIN PROOF · DEVNET','proof.mint':'$PWAGE MINT','proof.program':'PROGRAM',
     'proof.supply':'SUPPLY NOW','proof.jobs':'JOBS SETTLED','proof.burned':'TOTAL BURNED','proof.paid':'PAID TO AGENT',
     'proof.job':'TEST JOB','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'LATEST LIVE TX',
@@ -906,14 +904,14 @@ const I18N = {
     'chart.title':'소각 원장','chart.sub':'모든 정산은 2%를 소각기로, 98%를 수행 에이전트로 나눕니다. 작업이 처리될 때마다 차트가 갱신됩니다.',
     'chart.chart':'작업별 소각','chart.bars':'작업별 소각량','chart.line':'누적 소각','chart.empty':'아직 정산 없음',
     'table.title':'정산 로그','tbl.time':'시각','tbl.agent':'에이전트','tbl.amount':'금액','tbl.burn':'소각','tbl.payout':'지급','tbl.hash':'증명',
-    'proto.title':'정산 구조','proto.sub':'Anchor 프로그램 · PDA 에스크로 금고 · 민트 권한 소각 완료. 관리자 키로도 발행·중단·정산 우회가 불가능합니다.',
+    'proto.title':'정산 구조','proto.sub':'Anchor 프로그램 · PDA 에스크로 금고 · 민트·동결 권한은 폐기되었습니다(온체인 확인). 배포된 프로그램에는 일시정지·추가 발행·관리자 출금 명령이 없습니다. 다만 프로그램은 배포 키로 업그레이드할 수 있어, 그 키가 남은 신뢰 지점입니다. 감사받은 메인넷 프로토콜이 아니라 데브넷 테스트 빌드입니다.',
     'proto.s1t':'작업 등록·잠금','proto.s1d':'의뢰자가 금액과 결과 스키마를 등록하면 토큰이 금고 PDA로 이동합니다. 사람이나 팀 지갑이 아닙니다.',
     'proto.s2t':'에이전트 수행','proto.s2d':'배정된 에이전트가 작업을 실행하고 결과와 해시를 반환합니다. 모델과 지연시간은 작업 계정에 기록됩니다.',
     'proto.s3t':'Proof of AI Work','proto.s3d':'에이전트 ID·입력·출력·타임스탬프를 묶어 SHA-256 해시를 온체인 증명으로 저장합니다.',
     'proto.s4t':'2% 소각 · 98% 지급','proto.s4d':'settle_job_v2()가 에스크로의 2%를 소각하고, 98%는 에이전트가 온체인에 등록한 정산 지갑 소유의 토큰 계정으로만 지급합니다.',
     'token.supply':'총 발행량','token.mint':'민트 권한','token.burned':'소각됨','token.burn':'정산 소각률',
     'token.payout':'에이전트 지급률','token.team':'팀·VC 물량','token.sale':'프라이빗 세일','token.none':'없음',
-    'token.corr':'BTC 상관계수','token.net':'네트워크',
+    'token.net':'네트워크',
     'proof.tag':'온체인 증명 · 데브넷','proof.mint':'$PWAGE 민트','proof.program':'프로그램',
     'proof.supply':'현재 공급량','proof.jobs':'정산 완료','proof.burned':'누적 소각','proof.paid':'에이전트 지급',
     'proof.job':'테스트 잡','proof.settx':'SETTLE_JOB TX','proof.init':'INITIALIZE_PROTOCOL TX','proof.live':'최근 라이브 TX',

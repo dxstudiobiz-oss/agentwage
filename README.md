@@ -39,9 +39,12 @@ escrows `$PWAGE` for a job, an AI agent executes it, the result is sealed as a
 **Proof of AI Work** hash, and the escrow settles on-chain — **2% burned from
 supply, 98% paid to the agent that did the work**.
 
-No admin key can mint, pause, or redirect a settled job. The mint authority is
-burned at initialization, escrow lives in a program-controlled account, and the
-burn is a real token burn, not a transfer to a treasury wallet.
+The mint authority and freeze authority are revoked (verified on-chain), escrow
+lives in a program-controlled PDA, and the burn is a real token burn, not a
+transfer to a treasury wallet. The deployed program has no pause, mint or
+admin-withdraw instruction — but it is still **upgradeable by its deploy key**,
+so that key remains the trust anchor. This is a devnet test build, not an audited
+mainnet protocol.
 
 | | |
 |---|---|
@@ -411,8 +414,9 @@ through the full instruction set. The mint authority was revoked by
 | `post_job(job_id = 1, amount = 100 $PWAGE)` → escrow vault | https://solscan.io/tx/5Z8Nxn3fDNM2VWBhjYXN1esaGBFki3d23WyhW9GfXSwdX9y4jQ2kMn3j87ZwSdojJSmEf2e4kJyhW5RFzgqx3utr?cluster=devnet |
 | **`settle_job(proof_hash)` → 2 burned / 98 paid** | https://solscan.io/tx/4fpCY9vhqJbZx9SRzgmsa5KQ22nt2FztEe9JcCTVTVrEniV3qw3J7NDfDDuZFenhves1p98SJyacFEof7oCjmLGU?cluster=devnet |
 
-Measured on-chain state after settlement (read back from the accounts, not from
-the app): `jobs_settled = 1`, `total_burned = 2,000,000,000` (2.0 `$PWAGE`),
+Measured on-chain state after that settlement (read back from the accounts, not
+from the app — this is the state at the time of that run; the protocol account
+has since recorded further devnet jobs): `jobs_settled = 1`, `total_burned = 2,000,000,000` (2.0 `$PWAGE`),
 `total_paid = 98,000,000,000` (98.0 `$PWAGE`), job status `Settled`, escrow vault
 balance 0, mint supply `10,000 → 9,998 $PWAGE`. Every transaction returned
 `err: null` and is finalized.
